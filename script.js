@@ -244,7 +244,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Royyal Tourist Complete Fleet (From Your Posters)
   const royyalFleets = [
     { id: "dzire", name: "Maruti Swift Dzire", seats: "4+1 Seater", img: "assets/vehicles/gallery/dzire-tour-s/dzire-front-blue-banner.jpg" },
-    { id: "etios", name: "Toyota Etios", seats: "4+1 Seater", img: "https://images.unsplash.com/photo-1550355291-bbee04a92027?auto=format&fit=crop&w=400&q=80" },
+    { id: "etios", name: "Toyota Etios", seats: "4+1 Seater", img: "assets/vehicles/gallery/toyota-etios/front-hills.webp" },
     { id: "aura", name: "Hyundai Aura", seats: "4+1 Seater", img: "assets/vehicles/gallery/hyundai-aura/front-hills.webp" },
     { id: "ertiga", name: "Maruti Ertiga", seats: "6+1 Seater", img: "assets/vehicles/gallery/ertiga-6plus1/banner.webp" },
     { id: "crysta", name: "Toyota Innova Crysta", seats: "6+1 & 7+1 Seater", img: "assets/vehicles/gallery/innova-crysta-webp/front-hills.webp" },
@@ -621,7 +621,7 @@ document.addEventListener("DOMContentLoaded", () => {
 document.addEventListener("DOMContentLoaded", () => {
   const royyalFleets = [
     { id: "dzire", name: "Maruti Swift Dzire", seats: "4+1 Seater", img: "assets/vehicles/gallery/dzire-tour-s/dzire-front-blue-banner.jpg" },
-    { id: "etios", name: "Toyota Etios", seats: "4+1 Seater", img: "https://images.unsplash.com/photo-1550355291-bbee04a92027?auto=format&fit=crop&w=400&q=80" },
+    { id: "etios", name: "Toyota Etios", seats: "4+1 Seater", img: "assets/vehicles/gallery/toyota-etios/front-hills.webp" },
     { id: "aura", name: "Hyundai Aura", seats: "4+1 Seater", img: "assets/vehicles/gallery/hyundai-aura/front-hills.webp" },
     { id: "ertiga", name: "Maruti Ertiga", seats: "6+1 Seater", img: "assets/vehicles/gallery/ertiga-6plus1/banner.webp" },
     { id: "crysta", name: "Toyota Innova Crysta", seats: "6+1 & 7+1 Seater", img: "assets/vehicles/gallery/innova-crysta-webp/front-hills.webp" },
@@ -1120,7 +1120,8 @@ document.addEventListener("DOMContentLoaded", () => {
       variants: ["4+1 Seater AC Sedan"],
       ac: "Super Cool AC",
       luggage: "3 Large Bags",
-      img: "https://images.unsplash.com/photo-1550355291-bbee04a92027?auto=format&fit=crop&w=900&q=80",
+      gallery: ["front-hills", "side", "rear-hills", "dashboard", "rear-seats"].map(name => `assets/vehicles/gallery/toyota-etios/${name}.webp`),
+      img: "assets/vehicles/gallery/toyota-etios/front-hills.webp",
       tagline: "Spacious legroom and extra-large boot space for long highway trips.",
       features: ["Extra Legroom", "Large Boot Space", "Smooth Highway Ride", "24x7 Support"],
       idealFor: ["Golden Triangle", "Jaipur Trip", "Outstation Duty", "Corporate Travel"]
