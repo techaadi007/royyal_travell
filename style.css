@@ -1021,6 +1021,18 @@ body {
   font: inherit;
 }
 
+#corporateBannerCredit {
+  color: #a9b6c8;
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+  margin: 8px 0 16px;
+}
+
+#corporateBannerCredit a {
+  color: #e1bd79;
+  text-decoration: underline;
+}
+
 .rt-subtext {
   font-size: 0.82rem;
   color: #94a3b8;

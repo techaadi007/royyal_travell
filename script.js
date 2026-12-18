@@ -13,8 +13,8 @@ const additionalTourPackages = [
   {
     id: "corporate-tours", icon: "💼", category: "corporate",
     title: "Corporate Tours", duration: "Customizable Tour",
-    cover: "assets/destinations/himalayan-adventure.jpg",
-    photos: ["assets/destinations/himalayan-adventure.jpg"],
+    cover: "assets/corporate-banners/north-india.jpg",
+    photos: ["assets/corporate-banners/north-india.jpg"],
     highlights: "Choose from North India destinations for your corporate group",
     route: ["North India"],
     itinerary: ["Choose destinations and confirm group travel requirements", "Arrange sightseeing, transport and stay for the group", "Plan the return journey"]
@@ -529,9 +529,13 @@ document.addEventListener("DOMContentLoaded", () => {
       }));
       destinationSelect.value = chosen;
       destinationSelect.onchange = () => openDetail("corporate-tours", destinationSelect.value);
+      const banner = window.corporateBannerCredits[chosen];
+      const cover = `assets/corporate-banners/${banner.file}`;
       activePackage = {
         ...basePackage,
         title: `${chosen} Corporate Tour`,
+        cover,
+        photos: [cover],
         route: [chosen],
         itinerary: [
           `Arrange group pickup and travel to ${chosen}`,
@@ -547,6 +551,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Render Media Viewer (Video + Photos)
     renderMedia(activePackage);
+
+    const creditElement = document.getElementById("corporateBannerCredit");
+    creditElement.replaceChildren();
+    creditElement.hidden = basePackage.id !== "corporate-tours";
+    if (!creditElement.hidden) {
+      const credit = window.corporateBannerCredits[destinationSelect.value];
+      const source = document.createElement("a");
+      source.href = credit.source;
+      source.target = "_blank";
+      source.rel = "noopener noreferrer";
+      source.textContent = credit.title.replaceAll("_", " ");
+      creditElement.append("Photo: ", source, ` · ${credit.author || "Wikimedia contributor"} · `);
+      if (credit.licenseUrl) {
+        const license = document.createElement("a");
+        license.href = credit.licenseUrl;
+        license.target = "_blank";
+        license.rel = "noopener noreferrer";
+        license.textContent = credit.license;
+        creditElement.append(license);
+      } else {
+        creditElement.append(credit.license);
+      }
+    }
 
     // Render Route Pills
     document.getElementById("detRouteFlow").innerHTML = activePackage.route
@@ -1046,15 +1073,66 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Open Detail & Customizer Overlay
-  function openDetail(pkgId) {
-    activePackage = packagesData.find(p => p.id === pkgId);
-    if (!activePackage) return;
+  function openDetail(pkgId, destination = "North India") {
+    const basePackage = packagesData.find(p => p.id === pkgId);
+    if (!basePackage) return;
+    const destinationCard = document.getElementById("corporateDestinationCard");
+    const destinationSelect = document.getElementById("corporateDestination");
+    destinationCard.hidden = basePackage.id !== "corporate-tours";
+    activePackage = basePackage;
+    if (basePackage.id === "corporate-tours") {
+      const chosen = corporateDestinations.includes(destination) ? destination : "North India";
+      destinationSelect.replaceChildren(...corporateDestinations.map(name => {
+        const option = document.createElement("option");
+        option.value = name;
+        option.textContent = `${name} Tour Packages`;
+        return option;
+      }));
+      destinationSelect.value = chosen;
+      destinationSelect.onchange = () => openDetail("corporate-tours", destinationSelect.value);
+      const banner = window.corporateBannerCredits[chosen];
+      const cover = `assets/corporate-banners/${banner.file}`;
+      activePackage = {
+        ...basePackage,
+        title: `${chosen} Corporate Tour`,
+        cover,
+        photos: [cover],
+        route: [chosen],
+        itinerary: [
+          `Arrange group pickup and travel to ${chosen}`,
+          `Plan sightseeing and corporate activities in ${chosen}`,
+          "Arrange the return journey"
+        ]
+      };
+    }
 
     document.getElementById("detCategory").textContent = `${activePackage.category.toUpperCase()} TOUR • ROYYAL TOURIST`;
     document.getElementById("detTitle").textContent = activePackage.title;
     document.getElementById("bkDuration").value = activePackage.duration;
 
     renderMedia(activePackage);
+    const creditElement = document.getElementById("corporateBannerCredit");
+    creditElement.replaceChildren();
+    creditElement.hidden = basePackage.id !== "corporate-tours";
+    if (!creditElement.hidden) {
+      const credit = window.corporateBannerCredits[destinationSelect.value];
+      const source = document.createElement("a");
+      source.href = credit.source;
+      source.target = "_blank";
+      source.rel = "noopener noreferrer";
+      source.textContent = credit.title.replaceAll("_", " ");
+      creditElement.append("Photo: ", source, ` · ${credit.author || "Wikimedia contributor"} · `);
+      if (credit.licenseUrl) {
+        const license = document.createElement("a");
+        license.href = credit.licenseUrl;
+        license.target = "_blank";
+        license.rel = "noopener noreferrer";
+        license.textContent = credit.license;
+        creditElement.append(license);
+      } else {
+        creditElement.append(credit.license);
+      }
+    }
 
     document.getElementById("detRouteFlow").innerHTML = activePackage.route
       .map((s, i) => `<span class="rt-route-pill">${s}</span>${i < activePackage.route.length - 1 ? '<span class="rt-route-arrow">→</span>' : ''}`)
