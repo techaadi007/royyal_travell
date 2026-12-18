@@ -243,7 +243,7 @@ document.addEventListener("DOMContentLoaded", () => {
 document.addEventListener("DOMContentLoaded", () => {
   // Royyal Tourist Complete Fleet (From Your Posters)
   const royyalFleets = [
-    { id: "dzire", name: "Maruti Swift Dzire", seats: "4+1 Seater", img: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=400&q=80" },
+    { id: "dzire", name: "Maruti Swift Dzire", seats: "4+1 Seater", img: "assets/vehicles/gallery/dzire-tour-s/dzire-front-blue-banner.jpg" },
     { id: "etios", name: "Toyota Etios", seats: "4+1 Seater", img: "https://images.unsplash.com/photo-1550355291-bbee04a92027?auto=format&fit=crop&w=400&q=80" },
     { id: "ertiga", name: "Maruti Ertiga", seats: "6+1 Seater", img: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=400&q=80" },
     { id: "crysta", name: "Toyota Innova Crysta", seats: "6+1 & 7+1 Seater", img: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=400&q=80" },
@@ -618,7 +618,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 document.addEventListener("DOMContentLoaded", () => {
   const royyalFleets = [
-    { id: "dzire", name: "Maruti Swift Dzire", seats: "4+1 Seater", img: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=400&q=80" },
+    { id: "dzire", name: "Maruti Swift Dzire", seats: "4+1 Seater", img: "assets/vehicles/gallery/dzire-tour-s/dzire-front-blue-banner.jpg" },
     { id: "etios", name: "Toyota Etios", seats: "4+1 Seater", img: "https://images.unsplash.com/photo-1550355291-bbee04a92027?auto=format&fit=crop&w=400&q=80" },
     { id: "ertiga", name: "Maruti Ertiga", seats: "6+1 Seater", img: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=400&q=80" },
     { id: "crysta", name: "Toyota Innova Crysta", seats: "6+1 & 7+1 Seater", img: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=400&q=80" },
@@ -1095,7 +1095,14 @@ document.addEventListener("DOMContentLoaded", () => {
       variants: ["4+1 Seater AC Sedan"],
       ac: "Chilled AC",
       luggage: "2-3 Medium Bags",
-      img: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80",
+      gallery: [
+        "assets/vehicles/gallery/dzire-tour-s/dzire-front-blue-banner.jpg",
+        "assets/vehicles/gallery/dzire-tour-s/dzire-side.jpg",
+        "assets/vehicles/gallery/dzire-tour-s/dzire-rear.jpg",
+        "assets/vehicles/gallery/dzire-tour-s/dzire-dashboard.jpg",
+        "assets/vehicles/gallery/dzire-tour-s/dzire-rear-seats.jpg"
+      ],
+      img: "assets/vehicles/gallery/dzire-tour-s/dzire-front-blue-banner.jpg",
       tagline: "Most economical & comfortable sedan for couples and small families.",
       features: ["Well-Maintained AC", "Experienced Chauffeur", "Music System & Charging", "Clean Seat Covers"],
       idealFor: ["Delhi Local", "Agra Same Day", "Mathura-Vrindavan", "Airport Transfer"]
