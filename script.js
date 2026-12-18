@@ -251,7 +251,7 @@ document.addEventListener("DOMContentLoaded", () => {
     { id: "urbania", name: "Force Urbania", seats: "10+1 / 12+1 / 16+1 Seater", img: "assets/vehicles/gallery/force-urbania/front-hills.webp" },
     { id: "traveller", name: "Tempo Traveller", seats: "10 / 12 / 15 / 16 / 17 / 20 Seater", img: "assets/vehicles/gallery/tempo-traveller/front-hills.webp" },
     { id: "minibus", name: "Mini Luxury Bus", seats: "18 / 21 / 27 Seater", img: "assets/vehicles/gallery/mini-luxury-bus/front-hills.webp" },
-    { id: "coach", name: "Luxury Coach / Bus", seats: "35 / 41 / 45 / 49 Seater", img: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=400&q=80" }
+    { id: "coach", name: "Large Luxury Coach", seats: "41 / 45 / 49 Seater", img: "assets/vehicles/gallery/large-luxury-coach/front-hills.webp" }
   ];
 
   // Royyal Tourist Packages Data (Extracted from Your 10 Posters)
@@ -626,7 +626,7 @@ document.addEventListener("DOMContentLoaded", () => {
     { id: "urbania", name: "Force Urbania", seats: "10+1 / 12+1 / 16+1 Seater", img: "assets/vehicles/gallery/force-urbania/front-hills.webp" },
     { id: "traveller", name: "Tempo Traveller", seats: "10 / 12 / 15 / 16 / 17 / 20 Seater", img: "assets/vehicles/gallery/tempo-traveller/front-hills.webp" },
     { id: "minibus", name: "Mini Luxury Bus", seats: "18 / 21 / 27 Seater", img: "assets/vehicles/gallery/mini-luxury-bus/front-hills.webp" },
-    { id: "coach", name: "Luxury Coach / Bus", seats: "35 / 41 / 45 / 49 Seater", img: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=400&q=80" }
+    { id: "coach", name: "Large Luxury Coach", seats: "41 / 45 / 49 Seater", img: "assets/vehicles/gallery/large-luxury-coach/front-hills.webp" }
   ];
 
   const packagesData = [
@@ -1267,21 +1267,15 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     {
       id: "coach",
-      name: "Luxury Coach / Bus",
+      name: "Large Luxury Coach",
       category: "bus",
       catLabel: "LUXURY COACH",
       seatsLabel: "41 / 45 / 49 Seater",
       variants: ["41 Seater", "45 Seater", "49 Seater"],
       ac: "High-Capacity AC",
       luggage: "Under-Floor Boot",
-      gallery: [
-        "assets/vehicles/gallery/luxury-coach-exterior.jpg",
-        "assets/vehicles/gallery/luxury-coach-exterior-night.jpg",
-        "assets/vehicles/gallery/luxury-coach-interior-grey.jpg",
-        "assets/vehicles/gallery/luxury-coach-interior-tan.jpg",
-        "assets/vehicles/gallery/luxury-coach-interior-night.jpg"
-      ],
-      img: "assets/vehicles/gallery/luxury-coach-exterior.jpg",
+      gallery: ["front-hills", "front-hotel", "front-sunset", "interior-tan", "interior-blue", "interior-brown"].map(name => `assets/vehicles/gallery/large-luxury-coach/${name}.webp`),
+      img: "assets/vehicles/gallery/large-luxury-coach/front-hills.webp",
       tagline: "Full-size air-suspension luxury coaches for large groups & events.",
       features: ["Air Suspension Ride", "Under-Floor Luggage Bay", "Reclining Luxury Seats", "PA Mic & LED Screens"],
       idealFor: ["Large Group Tours", "Corporate Events", "Wedding Guests", "All-India Yatras"]
