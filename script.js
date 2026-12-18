@@ -247,7 +247,7 @@ document.addEventListener("DOMContentLoaded", () => {
     { id: "etios", name: "Toyota Etios", seats: "4+1 Seater", img: "https://images.unsplash.com/photo-1550355291-bbee04a92027?auto=format&fit=crop&w=400&q=80" },
     { id: "ertiga", name: "Maruti Ertiga", seats: "6+1 Seater", img: "assets/vehicles/gallery/ertiga-6plus1/banner.webp" },
     { id: "crysta", name: "Toyota Innova Crysta", seats: "6+1 & 7+1 Seater", img: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=400&q=80" },
-    { id: "hycross", name: "Toyota Innova Hycross", seats: "6+1 Seater", img: "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=400&q=80" },
+    { id: "hycross", name: "Toyota Innova Hycross", seats: "6+1 Seater", img: "assets/vehicles/gallery/innova-hycross/front.webp" },
     { id: "urbania", name: "Force Urbania", seats: "10+1 / 12+1 / 16+1 / 17 Seater", img: "https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&w=400&q=80" },
     { id: "traveller", name: "Tempo Traveller", seats: "10 / 12 / 15 / 16 / 17 / 20 Seater", img: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=400&q=80" },
     { id: "minibus", name: "AC Mini Bus", seats: "18 / 21 / 22 / 27 Seater", img: "https://images.unsplash.com/photo-1557223562-6c77ef16210f?auto=format&fit=crop&w=400&q=80" },
@@ -622,7 +622,7 @@ document.addEventListener("DOMContentLoaded", () => {
     { id: "etios", name: "Toyota Etios", seats: "4+1 Seater", img: "https://images.unsplash.com/photo-1550355291-bbee04a92027?auto=format&fit=crop&w=400&q=80" },
     { id: "ertiga", name: "Maruti Ertiga", seats: "6+1 Seater", img: "assets/vehicles/gallery/ertiga-6plus1/banner.webp" },
     { id: "crysta", name: "Toyota Innova Crysta", seats: "6+1 & 7+1 Seater", img: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=400&q=80" },
-    { id: "hycross", name: "Toyota Innova Hycross", seats: "6+1 Seater", img: "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=400&q=80" },
+    { id: "hycross", name: "Toyota Innova Hycross", seats: "6+1 Seater", img: "assets/vehicles/gallery/innova-hycross/front.webp" },
     { id: "urbania", name: "Force Urbania", seats: "10+1 / 12+1 / 16+1 / 17 Seater", img: "https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&w=400&q=80" },
     { id: "traveller", name: "Tempo Traveller", seats: "10 / 12 / 15 / 16 / 17 / 20 Seater", img: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=400&q=80" },
     { id: "minibus", name: "AC Mini Bus", seats: "18 / 21 / 22 / 27 Seater", img: "https://images.unsplash.com/photo-1557223562-6c77ef16210f?auto=format&fit=crop&w=400&q=80" },
@@ -1195,7 +1195,14 @@ document.addEventListener("DOMContentLoaded", () => {
       variants: ["6+1 Luxury Ottoman Seats"],
       ac: "Multi-Zone AC",
       luggage: "4-5 Large Bags",
-      img: "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=900&q=80",
+      gallery: [
+        "assets/vehicles/gallery/innova-hycross/front.webp",
+        "assets/vehicles/gallery/innova-hycross/side.webp",
+        "assets/vehicles/gallery/innova-hycross/rear.webp",
+        "assets/vehicles/gallery/innova-hycross/dashboard.webp",
+        "assets/vehicles/gallery/innova-hycross/seats.webp"
+      ],
+      img: "assets/vehicles/gallery/innova-hycross/front.webp",
       tagline: "Ultra-silent luxury hybrid cabin with ottoman reclining seats.",
       features: ["Ottoman Recliner Seats", "Panoramic Sunroof", "Whisper-Quiet Cabin", "Premium Sound"],
       idealFor: ["Luxury Golden Triangle", "VIP Guests", "Executive Travel", "Honeymoon Tours"]
