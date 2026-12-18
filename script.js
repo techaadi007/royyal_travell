@@ -1214,6 +1214,7 @@ document.addEventListener("DOMContentLoaded", () => {
       catLabel: "LUXURY VAN",
       seatsLabel: "10+1 / 12+1 / 16+1 Seater",
       variants: ["10+1 Seater", "12+1 Seater", "16+1 Seater"],
+      colors: ["White", "Black"],
       ac: "Individual AC Vents",
       luggage: "12+ Large Bags",
       gallery: [
@@ -1293,6 +1294,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let activeVehicle = null;
   let selectedVariant = "";
+  let selectedColor = "";
 
   // 1. Render Vehicle Cards
   function renderFleet(cat = "all") {
@@ -1311,6 +1313,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <div class="rf-mini-tags">
             <span class="rf-mini-tag">❄️ ${v.ac}</span>
             <span class="rf-mini-tag">🧳 ${v.luggage}</span>
+            ${v.colors ? `<span class="rf-mini-tag">Colors: ${v.colors.join(" / ")}</span>` : ""}
           </div>
           <div class="rf-card-footer">
             <span class="rf-rate-badge">✓ Economy Rates</span>
@@ -1338,6 +1341,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!activeVehicle) return;
 
     selectedVariant = activeVehicle.variants[0];
+    selectedColor = activeVehicle.colors?.[0] || "";
 
     document.getElementById("vmCategory").textContent = `${activeVehicle.catLabel} • ROYYAL TOURIST`;
     document.getElementById("vmImage").src = activeVehicle.img;
@@ -1374,6 +1378,23 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
 
+    const colorBlock = document.getElementById("vmColorBlock");
+    const colorBox = document.getElementById("vmColors");
+    colorBlock.hidden = !activeVehicle.colors;
+    colorBox.innerHTML = (activeVehicle.colors || []).map(color => `
+      <button type="button" class="rf-variant-btn ${color === selectedColor ? "selected" : ""}" aria-pressed="${color === selectedColor}" data-color="${color}">${color}</button>
+    `).join("");
+    colorBox.querySelectorAll("button").forEach(button => {
+      button.addEventListener("click", () => {
+        selectedColor = button.dataset.color;
+        colorBox.querySelectorAll("button").forEach(option => {
+          const selected = option === button;
+          option.classList.toggle("selected", selected);
+          option.setAttribute("aria-pressed", String(selected));
+        });
+      });
+    });
+
     // Render Features
     document.getElementById("vmFeatures").innerHTML = activeVehicle.features
       .map(f => `<li>${f}</li>`).join("");
@@ -1395,6 +1416,7 @@ document.addEventListener("DOMContentLoaded", () => {
       `--------------------------------%0A` +
       `*Vehicle:* ${activeVehicle.name}%0A` +
       `*Seater Option:* ${selectedVariant}%0A` +
+      (selectedColor ? `*Color:* ${selectedColor}%0A` : "") +
       `*Route / Trip:* ${document.getElementById("vbRoute").value}%0A` +
       `*Travel Date:* ${document.getElementById("vbDate").value}%0A` +
       `*Client Name:* ${document.getElementById("vbName").value}%0A` +
