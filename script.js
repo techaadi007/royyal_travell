@@ -1196,7 +1196,7 @@ document.addEventListener("DOMContentLoaded", () => {
       variants: ["10 Seater", "12 Seater", "15 Seater", "16 Seater", "17 Seater", "20 Seater"],
       ac: "Heavy-Duty AC",
       luggage: "Huge Roof + Rear Space",
-      gallery: ["0019", "0020", "0021", "0022", "0023", "0024", "0025", "0026", "0027", "0029", "0030", "0031", "0032", "0033", "0042", "0043", "0044", "0045", "0046", "0047", "0048", "0049"].map(n => `assets/vehicles/gallery/IMG-20261205-WA${n}.jpg`).concat(["assets/vehicles/gallery/IMG-20260209-WA0019.jpg", "assets/vehicles/gallery/IMG-20260130-WA0031.jpg", "assets/vehicles/gallery/IMG-20260130-WA0033.jpg", "assets/vehicles/gallery/IMG-20260130-WA0037.jpg"]),
+      gallery: ["0019", "0020", "0021", "0022", "0023", "0024", "0025", "0026", "0029", "0030", "0031", "0032", "0033", "0042", "0043", "0044", "0045", "0046", "0047", "0048", "0049"].map(n => `assets/vehicles/gallery/IMG-20261205-WA${n}.jpg`).concat(["assets/vehicles/gallery/IMG-20260209-WA0019.jpg", "assets/vehicles/gallery/IMG-20260130-WA0031.jpg", "assets/vehicles/gallery/IMG-20260130-WA0033.jpg"]),
       img: "assets/vehicles/gallery/IMG-20261205-WA0019.jpg",
       tagline: "Most popular group vehicle for joint families, friends & yatras.",
       features: ["Pushback Seats", "LED TV & Music System", "Ample Luggage Space", "Ice Box & First Aid"],
