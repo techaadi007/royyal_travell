@@ -248,7 +248,7 @@ document.addEventListener("DOMContentLoaded", () => {
     { id: "ertiga", name: "Maruti Ertiga", seats: "6+1 Seater", img: "assets/vehicles/gallery/ertiga-6plus1/banner.webp" },
     { id: "crysta", name: "Toyota Innova Crysta", seats: "6+1 & 7+1 Seater", img: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=400&q=80" },
     { id: "hycross", name: "Toyota Innova Hycross", seats: "6+1 Seater", img: "assets/vehicles/gallery/innova-hycross/front.webp" },
-    { id: "urbania", name: "Force Urbania", seats: "10+1 / 12+1 / 16+1 / 17 Seater", img: "https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&w=400&q=80" },
+    { id: "urbania", name: "Force Urbania", seats: "10+1 / 12+1 / 16+1 Seater", img: "assets/vehicles/gallery/force-urbania/front-hills.webp" },
     { id: "traveller", name: "Tempo Traveller", seats: "10 / 12 / 15 / 16 / 17 / 20 Seater", img: "assets/vehicles/gallery/tempo-traveller/front-hills.webp" },
     { id: "minibus", name: "AC Mini Bus", seats: "18 / 21 / 22 / 27 Seater", img: "https://images.unsplash.com/photo-1557223562-6c77ef16210f?auto=format&fit=crop&w=400&q=80" },
     { id: "coach", name: "Luxury Coach / Bus", seats: "35 / 41 / 45 / 49 Seater", img: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=400&q=80" }
@@ -623,7 +623,7 @@ document.addEventListener("DOMContentLoaded", () => {
     { id: "ertiga", name: "Maruti Ertiga", seats: "6+1 Seater", img: "assets/vehicles/gallery/ertiga-6plus1/banner.webp" },
     { id: "crysta", name: "Toyota Innova Crysta", seats: "6+1 & 7+1 Seater", img: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=400&q=80" },
     { id: "hycross", name: "Toyota Innova Hycross", seats: "6+1 Seater", img: "assets/vehicles/gallery/innova-hycross/front.webp" },
-    { id: "urbania", name: "Force Urbania", seats: "10+1 / 12+1 / 16+1 / 17 Seater", img: "https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&w=400&q=80" },
+    { id: "urbania", name: "Force Urbania", seats: "10+1 / 12+1 / 16+1 Seater", img: "assets/vehicles/gallery/force-urbania/front-hills.webp" },
     { id: "traveller", name: "Tempo Traveller", seats: "10 / 12 / 15 / 16 / 17 / 20 Seater", img: "assets/vehicles/gallery/tempo-traveller/front-hills.webp" },
     { id: "minibus", name: "AC Mini Bus", seats: "18 / 21 / 22 / 27 Seater", img: "https://images.unsplash.com/photo-1557223562-6c77ef16210f?auto=format&fit=crop&w=400&q=80" },
     { id: "coach", name: "Luxury Coach / Bus", seats: "35 / 41 / 45 / 49 Seater", img: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=400&q=80" }
@@ -1212,12 +1212,17 @@ document.addEventListener("DOMContentLoaded", () => {
       name: "Force Urbania",
       category: "traveller",
       catLabel: "LUXURY VAN",
-      seatsLabel: "10+1 / 12+1 / 16+1 / 17 Seater",
-      variants: ["10+1 Seater", "12+1 Seater", "16+1 Seater", "17 Seater"],
+      seatsLabel: "10+1 / 12+1 / 16+1 Seater",
+      variants: ["10+1 Seater", "12+1 Seater", "16+1 Seater"],
       ac: "Individual AC Vents",
       luggage: "12+ Large Bags",
-      gallery: ["0078", "0079", "0080", "0081", "0082", "0083", "0084", "0085", "0086", "0087", "0088", "0089"].map(n => `assets/vehicles/gallery/IMG-20261205-WA${n}.jpg`),
-      img: "assets/vehicles/gallery/IMG-20261205-WA0078.jpg",
+      gallery: [
+        "assets/vehicles/gallery/force-urbania/front-hills.webp",
+        "assets/vehicles/gallery/force-urbania/front-hotel.webp",
+        "assets/vehicles/gallery/force-urbania/side.webp",
+        "assets/vehicles/gallery/force-urbania/interior.webp"
+      ],
+      img: "assets/vehicles/gallery/force-urbania/front-hills.webp",
       tagline: "Next-generation European-style luxury van with zero cabin noise.",
       features: ["Reclining Sofa Seats", "Individual Reading Lights", "USB Ports Every Seat", "Panoramic Windows"],
       idealFor: ["Char Dham Groups", "Destination Weddings", "Corporate Offsites", "Himachal Tours"]
