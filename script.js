@@ -1,3 +1,58 @@
+const additionalTourPackages = [
+  {
+    id: "honeymoon-shimla-manali", icon: "💞", category: "hills",
+    title: "Honeymoon Special Shimla Manali Tour",
+    duration: "6 Days / 5 Nights",
+    cover: "assets/destinations/shimla-manali.jpg",
+    photos: ["assets/destinations/shimla-manali.jpg"],
+    highlights: "Romantic hill stays • Shimla • Kullu • Manali • Solang Valley",
+    highlightList: ["Chandigarh Rock Garden", "Mall Road Stroll", "Shimla Church", "Scandal Point", "The Ridge, Shimla", "Pandoh Dam", "Scenic Kullu Valley", "Kullu Shawl Factory", "Manali Hill Station", "Rohtang Road Snow Point", "Hidimba Mandir", "Tibetan Buddhist Monastery", "Shopping in Manali", "Bonfire & Folk Dance", "Atal Tunnel Drive", "Solang Valley", "Ropeway Ride"],
+    highlightNote: "Sightseeing depends on weather, local permissions and availability. Snow points and activities are seasonal.",
+    route: ["Delhi", "Chandigarh", "Shimla", "Kullu", "Manali", "Delhi"],
+    itinerary: [
+      "Delhi to Shimla via Chandigarh and Rock Garden",
+      "Shimla sightseeing — Ridge, Church, Scandal Point and Mall Road",
+      "Shimla to Manali via Pandoh Dam and Kullu Valley",
+      "Manali local — Hidimba Temple, monastery and shopping",
+      "Solang Valley and Atal Tunnel, subject to local conditions",
+      "Return from Manali to Delhi"
+    ]
+  },
+  {
+    id: "delhi-chandigarh-amritsar-kashmir", icon: "🏔️", category: "hills",
+    title: "Delhi, Chandigarh, Amritsar & Kashmir Tour",
+    duration: "Customizable Tour",
+    cover: "assets/destinations/kashmir-tour.jpg",
+    video: "assets/media/kashmir.mp4",
+    photos: ["assets/destinations/kashmir-tour.jpg", "assets/destinations/kashmir-view.jpg"],
+    highlights: "Chandigarh • Golden Temple • Srinagar • Gulmarg • Pahalgam",
+    highlightList: ["Chandigarh Rock Garden", "Sukhna Lake", "Golden Temple, Amritsar", "Srinagar Dal Lake", "Shikara Ride", "Gulmarg", "Pahalgam", "Mughal Gardens"],
+    highlightNote: "Suggested stops depend on weather, road access and local availability.",
+    route: ["Delhi", "Chandigarh", "Amritsar", "Srinagar", "Gulmarg", "Pahalgam", "Delhi"],
+    itinerary: [
+      "Delhi to Chandigarh — Rock Garden and Sukhna Lake",
+      "Chandigarh to Amritsar — Golden Temple visit",
+      "Travel from Amritsar to Srinagar",
+      "Srinagar sightseeing — Dal Lake and Mughal Gardens",
+      "Gulmarg day trip, subject to conditions",
+      "Pahalgam sightseeing",
+      "Return to Delhi with travel stops arranged as needed"
+    ]
+  }
+];
+
+function renderTourHighlights(pkg) {
+  const card = document.getElementById("detHighlightsCard");
+  const list = document.getElementById("detHighlightsList");
+  card.hidden = !pkg.highlightList?.length;
+  list.replaceChildren(...(pkg.highlightList || []).map(highlight => {
+    const item = document.createElement("li");
+    item.textContent = highlight;
+    return item;
+  }));
+  document.getElementById("detHighlightsNote").textContent = pkg.highlightNote || "";
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const header = document.querySelector(".site-header");
   const menuToggle = document.getElementById("menuToggle");
@@ -258,6 +313,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Royyal Tourist Packages Data (Extracted from Your 10 Posters)
   const packagesData = [
+    ...additionalTourPackages,
     {
       id: "mathura-agra",
       title: "Mathura - Vrindavan - Gokul - Barsana & Agra",
@@ -452,6 +508,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .join("");
 
     // Render Editable Day-by-Day Itinerary
+    renderTourHighlights(activePackage);
     renderItinerary([...activePackage.itinerary]);
 
     // Render Fleet Selector
@@ -473,7 +530,11 @@ document.addEventListener("DOMContentLoaded", () => {
       main.innerHTML = `<img src="${src}" alt="${pkg.title}" />`;
     };
 
-    // Default to Video
+    if (!pkg.video) {
+      showPhoto(pkg.cover);
+      thumbs.innerHTML = "";
+      return;
+    }
     showVideo();
 
     thumbs.innerHTML = `
@@ -634,6 +695,7 @@ document.addEventListener("DOMContentLoaded", () => {
   ];
 
   const packagesData = [
+    ...additionalTourPackages,
     {
       id: "mathura-agra", icon: "🛕", category: "spiritual",
       title: "Mathura, Vrindavan & Agra",
@@ -952,6 +1014,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((s, i) => `<span class="rt-route-pill">${s}</span>${i < activePackage.route.length - 1 ? '<span class="rt-route-arrow">→</span>' : ''}`)
       .join("");
 
+    renderTourHighlights(activePackage);
     renderItinerary([...activePackage.itinerary]);
     renderFleets();
 
@@ -966,6 +1029,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const showVideo = () => { main.innerHTML = `<video src="${pkg.video}" muted loop controls playsinline preload="none" poster="${pkg.cover}"></video>`; };
     const showPhoto = (src) => { main.innerHTML = `<img src="${src}" alt="${pkg.title}" />`; };
 
+    if (!pkg.video) {
+      showPhoto(pkg.cover);
+      thumbs.innerHTML = "";
+      return;
+    }
     showVideo();
 
     thumbs.innerHTML = `
