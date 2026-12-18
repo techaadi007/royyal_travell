@@ -251,7 +251,8 @@ document.addEventListener("DOMContentLoaded", () => {
     { id: "urbania", name: "Force Urbania", seats: "10+1 / 12+1 / 16+1 Seater", img: "assets/vehicles/gallery/force-urbania/front-hills.webp" },
     { id: "traveller", name: "Tempo Traveller", seats: "10 / 12 / 15 / 16 / 17 / 20 Seater", img: "assets/vehicles/gallery/tempo-traveller/front-hills.webp" },
     { id: "minibus", name: "Mini Luxury Bus", seats: "18 / 21 / 27 Seater", img: "assets/vehicles/gallery/mini-luxury-bus/front-hills.webp" },
-    { id: "coach", name: "Large Luxury Coach", seats: "41 / 45 / 49 Seater", img: "assets/vehicles/gallery/large-luxury-coach/front-hills.webp" }
+    { id: "coach", name: "Large Luxury Coach", seats: "41 / 45 / 49 Seater", img: "assets/vehicles/gallery/large-luxury-coach/front-hills.webp" },
+    { id: "volvo", name: "Volvo Luxury Coach", seats: "41 / 45 Seater", img: "assets/vehicles/gallery/volvo-luxury-coach/front-hills.webp" }
   ];
 
   // Royyal Tourist Packages Data (Extracted from Your 10 Posters)
@@ -626,7 +627,8 @@ document.addEventListener("DOMContentLoaded", () => {
     { id: "urbania", name: "Force Urbania", seats: "10+1 / 12+1 / 16+1 Seater", img: "assets/vehicles/gallery/force-urbania/front-hills.webp" },
     { id: "traveller", name: "Tempo Traveller", seats: "10 / 12 / 15 / 16 / 17 / 20 Seater", img: "assets/vehicles/gallery/tempo-traveller/front-hills.webp" },
     { id: "minibus", name: "Mini Luxury Bus", seats: "18 / 21 / 27 Seater", img: "assets/vehicles/gallery/mini-luxury-bus/front-hills.webp" },
-    { id: "coach", name: "Large Luxury Coach", seats: "41 / 45 / 49 Seater", img: "assets/vehicles/gallery/large-luxury-coach/front-hills.webp" }
+    { id: "coach", name: "Large Luxury Coach", seats: "41 / 45 / 49 Seater", img: "assets/vehicles/gallery/large-luxury-coach/front-hills.webp" },
+    { id: "volvo", name: "Volvo Luxury Coach", seats: "41 / 45 Seater", img: "assets/vehicles/gallery/volvo-luxury-coach/front-hills.webp" }
   ];
 
   const packagesData = [
@@ -1278,6 +1280,21 @@ document.addEventListener("DOMContentLoaded", () => {
       img: "assets/vehicles/gallery/large-luxury-coach/front-hills.webp",
       tagline: "Full-size air-suspension luxury coaches for large groups & events.",
       features: ["Air Suspension Ride", "Under-Floor Luggage Bay", "Reclining Luxury Seats", "PA Mic & LED Screens"],
+      idealFor: ["Large Group Tours", "Corporate Events", "Wedding Guests", "All-India Yatras"]
+    },
+    {
+      id: "volvo",
+      name: "Volvo Luxury Coach",
+      category: "bus",
+      catLabel: "VOLVO COACH",
+      seatsLabel: "41 / 45 Seater",
+      variants: ["41 Seater", "45 Seater"],
+      ac: "High-Capacity AC",
+      luggage: "Under-Floor Boot",
+      gallery: ["front-hills", "front-hotel", "interior-blue", "interior-tan"].map(name => `assets/vehicles/gallery/volvo-luxury-coach/${name}.webp`),
+      img: "assets/vehicles/gallery/volvo-luxury-coach/front-hills.webp",
+      tagline: "Luxury coaches for comfortable long-distance group travel.",
+      features: ["Reclining Seats", "Overhead Storage", "Air Conditioning", "Wide Aisle"],
       idealFor: ["Large Group Tours", "Corporate Events", "Wedding Guests", "All-India Yatras"]
     }
   ];
