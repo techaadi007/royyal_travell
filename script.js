@@ -1222,12 +1222,18 @@ document.addEventListener("DOMContentLoaded", () => {
       name: "Luxury Coach / Bus",
       category: "bus",
       catLabel: "LUXURY COACH",
-      seatsLabel: "35 / 41 / 45 / 49 Seater",
-      variants: ["35 Seater", "41 Seater", "45 Seater", "49 Seater"],
+      seatsLabel: "41 / 45 / 49 Seater",
+      variants: ["41 Seater", "45 Seater", "49 Seater"],
       ac: "High-Capacity AC",
       luggage: "Under-Floor Boot",
-      gallery: ["0052", "0050", "0051", "0053", "0054", "0055", "0056", "0057", "0090", "0097", "0098"].map(n => `assets/vehicles/gallery/IMG-20261205-WA${n}.jpg`),
-      img: "assets/vehicles/gallery/IMG-20261205-WA0052.jpg",
+      gallery: [
+        "assets/vehicles/gallery/luxury-coach-exterior.jpg",
+        "assets/vehicles/gallery/luxury-coach-exterior-night.jpg",
+        "assets/vehicles/gallery/luxury-coach-interior-grey.jpg",
+        "assets/vehicles/gallery/luxury-coach-interior-tan.jpg",
+        "assets/vehicles/gallery/luxury-coach-interior-night.jpg"
+      ],
+      img: "assets/vehicles/gallery/luxury-coach-exterior.jpg",
       tagline: "Full-size air-suspension luxury coaches for large groups & events.",
       features: ["Air Suspension Ride", "Under-Floor Luggage Bay", "Reclining Luxury Seats", "PA Mic & LED Screens"],
       idealFor: ["Large Group Tours", "Corporate Events", "Wedding Guests", "All-India Yatras"]
