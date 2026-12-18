@@ -250,7 +250,7 @@ document.addEventListener("DOMContentLoaded", () => {
     { id: "hycross", name: "Toyota Innova Hycross", seats: "6+1 Seater", img: "assets/vehicles/gallery/innova-hycross/front.webp" },
     { id: "urbania", name: "Force Urbania", seats: "10+1 / 12+1 / 16+1 Seater", img: "assets/vehicles/gallery/force-urbania/front-hills.webp" },
     { id: "traveller", name: "Tempo Traveller", seats: "10 / 12 / 15 / 16 / 17 / 20 Seater", img: "assets/vehicles/gallery/tempo-traveller/front-hills.webp" },
-    { id: "minibus", name: "AC Mini Bus", seats: "18 / 21 / 22 / 27 Seater", img: "https://images.unsplash.com/photo-1557223562-6c77ef16210f?auto=format&fit=crop&w=400&q=80" },
+    { id: "minibus", name: "Mini Luxury Bus", seats: "18 / 21 / 27 Seater", img: "assets/vehicles/gallery/mini-luxury-bus/front-hills.webp" },
     { id: "coach", name: "Luxury Coach / Bus", seats: "35 / 41 / 45 / 49 Seater", img: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=400&q=80" }
   ];
 
@@ -625,7 +625,7 @@ document.addEventListener("DOMContentLoaded", () => {
     { id: "hycross", name: "Toyota Innova Hycross", seats: "6+1 Seater", img: "assets/vehicles/gallery/innova-hycross/front.webp" },
     { id: "urbania", name: "Force Urbania", seats: "10+1 / 12+1 / 16+1 Seater", img: "assets/vehicles/gallery/force-urbania/front-hills.webp" },
     { id: "traveller", name: "Tempo Traveller", seats: "10 / 12 / 15 / 16 / 17 / 20 Seater", img: "assets/vehicles/gallery/tempo-traveller/front-hills.webp" },
-    { id: "minibus", name: "AC Mini Bus", seats: "18 / 21 / 22 / 27 Seater", img: "https://images.unsplash.com/photo-1557223562-6c77ef16210f?auto=format&fit=crop&w=400&q=80" },
+    { id: "minibus", name: "Mini Luxury Bus", seats: "18 / 21 / 27 Seater", img: "assets/vehicles/gallery/mini-luxury-bus/front-hills.webp" },
     { id: "coach", name: "Luxury Coach / Bus", seats: "35 / 41 / 45 / 49 Seater", img: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=400&q=80" }
   ];
 
@@ -1252,15 +1252,15 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     {
       id: "minibus",
-      name: "AC Mini Bus",
+      name: "Mini Luxury Bus",
       category: "bus",
       catLabel: "MINI COACH",
-      seatsLabel: "18 / 21 / 22 / 27 Seater",
-      variants: ["18 Seater", "21 Seater", "22 Seater", "27 Seater"],
+      seatsLabel: "18 / 21 / 27 Seater",
+      variants: ["18 Seater", "21 Seater", "27 Seater"],
       ac: "Roof-Mounted AC",
       luggage: "20+ Large Bags",
-      gallery: ["0062", "0063", "0064", "0065", "0067", "0068", "0069", "0070", "0071", "0072", "0073", "0074", "0075"].map(n => `assets/vehicles/gallery/IMG-20261205-WA${n}.jpg`).concat(["assets/vehicles/gallery/IMG-20261205-WA0061.jpg"]),
-      img: "assets/vehicles/gallery/IMG-20261205-WA0062.jpg",
+      gallery: ["front-hills", "front-hotel", "front-road", "interior-brown", "interior-blue", "interior-quilted"].map(name => `assets/vehicles/gallery/mini-luxury-bus/${name}.webp`),
+      img: "assets/vehicles/gallery/mini-luxury-bus/front-hills.webp",
       tagline: "Agile hill-ready AC mini buses designed for medium-sized groups.",
       features: ["2x2 Pushback Seats", "Wide Aisle & Headroom", "Mic & Entertainment", "Hill-Expert Driver"],
       idealFor: ["Char Dham Yatra", "Wedding Baraat", "College Trips", "Joint Family Tours"]
