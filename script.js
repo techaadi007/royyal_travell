@@ -1,4 +1,24 @@
+const corporateDestinations = [
+  "North India", "Delhi", "Himachal Pradesh", "Chandrataal", "Dalhousie",
+  "Dharamshala", "Kaza", "Manali", "Shimla", "Spiti Valley", "Kashmir",
+  "Gulmarg", "Pahalgam", "Sonmarg", "Srinagar", "Leh-Ladakh", "Kargil",
+  "Leh", "Nubra Valley", "Pangong Tso", "Turtuk", "Amritsar", "Chandigarh",
+  "Kurukshetra", "Panipat", "Uttarakhand", "Jim Corbett Park", "Haridwar",
+  "Mussoorie", "Nainital", "Rishikesh", "Chardham Yatra", "Uttar Pradesh",
+  "Agra", "Ayodhya", "Fatehpur Sikri", "Jhansi", "Lucknow", "Mathura",
+  "Prayagraj", "Sarnath", "Varanasi", "Vrindavan"
+];
+
 const additionalTourPackages = [
+  {
+    id: "corporate-tours", icon: "💼", category: "corporate",
+    title: "Corporate Tours", duration: "Customizable Tour",
+    cover: "assets/destinations/himalayan-adventure.jpg",
+    photos: ["assets/destinations/himalayan-adventure.jpg"],
+    highlights: "Choose from North India destinations for your corporate group",
+    route: ["North India"],
+    itinerary: ["Choose destinations and confirm group travel requirements", "Arrange sightseeing, transport and stay for the group", "Plan the return journey"]
+  },
   {
     id: "honeymoon-shimla-manali", icon: "💞", category: "hills",
     title: "Honeymoon Special Shimla Manali Tour",
@@ -491,9 +511,35 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // 2. Open Expandable Detail & Customizer Section
-  function openDetail(pkgId) {
-    activePackage = packagesData.find(p => p.id === pkgId);
-    if (!activePackage) return;
+  function openDetail(pkgId, destination = "North India") {
+    const basePackage = packagesData.find(p => p.id === pkgId);
+    if (!basePackage) return;
+
+    const destinationCard = document.getElementById("corporateDestinationCard");
+    const destinationSelect = document.getElementById("corporateDestination");
+    destinationCard.hidden = basePackage.id !== "corporate-tours";
+    activePackage = basePackage;
+    if (basePackage.id === "corporate-tours") {
+      const chosen = corporateDestinations.includes(destination) ? destination : "North India";
+      destinationSelect.replaceChildren(...corporateDestinations.map(name => {
+        const option = document.createElement("option");
+        option.value = name;
+        option.textContent = `${name} Tour Packages`;
+        return option;
+      }));
+      destinationSelect.value = chosen;
+      destinationSelect.onchange = () => openDetail("corporate-tours", destinationSelect.value);
+      activePackage = {
+        ...basePackage,
+        title: `${chosen} Corporate Tour`,
+        route: [chosen],
+        itinerary: [
+          `Arrange group pickup and travel to ${chosen}`,
+          `Plan sightseeing and corporate activities in ${chosen}`,
+          "Arrange the return journey"
+        ]
+      };
+    }
 
     document.getElementById("detCategory").textContent = `${activePackage.category.toUpperCase()} TOUR • ROYYAL TOURIST`;
     document.getElementById("detTitle").textContent = activePackage.title;

@@ -1000,6 +1000,27 @@ body {
   font-size: 0.85rem;
 }
 
+#corporateDestinationCard[hidden] {
+  display: none;
+}
+
+#corporateDestinationCard label {
+  display: block;
+  color: #e1bd79;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+#corporateDestination {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #526277;
+  border-radius: 10px;
+  background: #182a40;
+  color: #fff;
+  font: inherit;
+}
+
 .rt-subtext {
   font-size: 0.82rem;
   color: #94a3b8;
