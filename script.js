@@ -1,0 +1,1464 @@
+document.addEventListener("DOMContentLoaded", () => {
+  const header = document.querySelector(".site-header");
+  const menuToggle = document.getElementById("menuToggle");
+  const navLinks = document.getElementById("navLinks");
+  const currencySwitcher = document.getElementById("currencySwitcher");
+
+  // 1. Scroll-Shrink Glassmorphism Effect
+  window.addEventListener("scroll", () => {
+    if (window.scrollY > 40) {
+      header.classList.add("scrolled");
+    } else {
+      header.classList.remove("scrolled");
+    }
+  });
+
+  // 2. Mobile Hamburger Menu Toggle
+  menuToggle.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = navLinks.classList.toggle("open");
+    menuToggle.classList.toggle("open", isOpen);
+    menuToggle.setAttribute("aria-expanded", isOpen);
+  });
+
+  // 3. Active Link Highlight & Auto-Close Mobile Menu on Click
+  document.querySelectorAll(".nav-links a").forEach((link) => {
+    link.addEventListener("click", () => {
+      // Update active state for top-level links
+      document.querySelectorAll(".nav-links > li > a").forEach((a) => a.classList.remove("active"));
+      if (link.parentElement.parentElement.classList.contains("nav-links")) {
+        link.classList.add("active");
+      }
+
+      // Close the mobile menu
+      navLinks.classList.remove("open");
+      menuToggle.classList.remove("open");
+      menuToggle.setAttribute("aria-expanded", "false");
+    });
+  });
+
+  // 5. Close Menus When Clicking Outside
+  document.addEventListener("click", (e) => {
+    if (!header.contains(e.target)) {
+      navLinks.classList.remove("open");
+      menuToggle.classList.remove("open");
+      menuToggle.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  // 6. Currency Switcher Event
+  if (currencySwitcher) {
+    currencySwitcher.addEventListener("change", (e) => {
+      const selectedCurrency = e.target.value;
+      // Broadcast currency change to other sections (Hero, Cards, Modal)
+      window.dispatchEvent(new CustomEvent("currencyChange", { detail: selectedCurrency }));
+    });
+  }
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  const revealTargets = [
+    ".rt-top-bar", ".rt-poster-card", ".rt-bottom-hud", ".rf-header", ".rf-card",
+    ".rx-head", ".rx-review-card", ".rx-feedback-box", ".rx-fcol", ".rx-footer-bottom"
+  ].join(",");
+
+  if (!("IntersectionObserver" in window)) {
+    document.querySelectorAll(revealTargets).forEach((element) => element.classList.add("is-visible"));
+    return;
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-visible");
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -36px 0px" });
+
+  const observeRevealElements = (root) => {
+    const elements = [];
+    if (root instanceof Element && root.matches(revealTargets)) elements.push(root);
+    if (root.querySelectorAll) elements.push(...root.querySelectorAll(revealTargets));
+
+    elements.forEach((element, index) => {
+      if (element.classList.contains("scroll-reveal")) return;
+      element.classList.add("scroll-reveal");
+      element.style.setProperty("--reveal-delay", `${Math.min(index % 5, 4) * 70}ms`);
+      observer.observe(element);
+    });
+  };
+
+  observeRevealElements(document);
+
+  const dynamicContentObserver = new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => {
+      mutation.addedNodes.forEach((node) => {
+        if (node.nodeType === Node.ELEMENT_NODE) observeRevealElements(node);
+      });
+    });
+  });
+  dynamicContentObserver.observe(document.body, { childList: true, subtree: true });
+
+});
+document.addEventListener("DOMContentLoaded", () => {
+  const slider = document.getElementById("fkSlider");
+  const track = document.getElementById("fkTrack");
+  const jaipurSlide = track?.querySelector('source[data-src="assets/media/jaipur.mp4"]')?.closest(".fk-slide");
+  if (jaipurSlide) track.prepend(jaipurSlide);
+  const slides = document.querySelectorAll(".fk-slide");
+  const prevBtn = document.getElementById("fkPrev");
+  const nextBtn = document.getElementById("fkNext");
+  const dotsContainer = document.getElementById("fkDots");
+
+  if (!slides.length) return;
+
+  let currentIndex = 0;
+  const AUTO_PLAY_MS = 15000; // Give each slide a 15-second window
+  let autoPlayInterval = null;
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const useHeroVideo = !prefersReducedMotion;
+
+  // 1. Create Pagination Dots Automatically
+  slides.forEach((_, idx) => {
+    const dot = document.createElement("button");
+    dot.className = "fk-dot" + (idx === 0 ? " active" : "");
+    dot.setAttribute("aria-label", `Go to slide ${idx + 1}`);
+    dot.addEventListener("click", () => {
+      goToSlide(idx);
+      resetTimer();
+    });
+    dotsContainer.appendChild(dot);
+  });
+
+  const dots = document.querySelectorAll(".fk-dot");
+
+  slides.forEach((slide) => {
+    const video = slide.querySelector(".fk-video");
+    if (!video) return;
+    const clipSeconds = Number(video.dataset.clipSeconds);
+    if (!clipSeconds) return;
+
+    video.addEventListener("timeupdate", () => {
+      if (video.currentTime < clipSeconds) return;
+      video.pause();
+      video.currentTime = clipSeconds;
+    });
+  });
+
+  // 2. Slide Horizontal Track & Play Only Active Video
+  function goToSlide(index) {
+    currentIndex = (index + slides.length) % slides.length;
+    track.style.transform = `translateX(-${currentIndex * 100}%)`;
+
+    slides.forEach((slide, i) => {
+      const video = slide.querySelector(".fk-video");
+      const isActive = i === currentIndex;
+      slide.classList.toggle("active", isActive);
+
+      if (video) {
+        if (isActive && useHeroVideo) {
+          const source = video.querySelector("source[data-src]");
+          if (source && !source.getAttribute("src")) {
+            source.setAttribute("src", source.dataset.src);
+            video.load();
+          }
+          if (document.visibilityState === "visible") {
+            video.play().catch(() => {});
+          }
+        } else {
+          video.pause();
+          const source = video.querySelector("source[src]");
+          if (source) {
+            source.removeAttribute("src");
+            video.load();
+          }
+        }
+      }
+    });
+
+    dots.forEach((dot, i) => {
+      dot.classList.toggle("active", i === currentIndex);
+    });
+  }
+
+  // 3. Auto-Play Controls (Pauses on Hover like Flipkart)
+  function startTimer() {
+    clearInterval(autoPlayInterval);
+    if (prefersReducedMotion || document.visibilityState !== "visible") return;
+    autoPlayInterval = setInterval(() => {
+      goToSlide(currentIndex + 1);
+    }, AUTO_PLAY_MS);
+  }
+
+  function resetTimer() {
+    clearInterval(autoPlayInterval);
+    startTimer();
+  }
+
+  slider.addEventListener("mouseenter", () => clearInterval(autoPlayInterval));
+  slider.addEventListener("mouseleave", () => resetTimer());
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      clearInterval(autoPlayInterval);
+      slides.forEach((slide) => slide.querySelector(".fk-video")?.pause());
+      return;
+    }
+    const activeVideo = slides[currentIndex]?.querySelector(".fk-video");
+    if (useHeroVideo) activeVideo?.play().catch(() => {});
+    startTimer();
+  });
+
+  // 4. Arrow Button Clicks
+  prevBtn.addEventListener("click", () => {
+    goToSlide(currentIndex - 1);
+    resetTimer();
+  });
+
+  nextBtn.addEventListener("click", () => {
+    goToSlide(currentIndex + 1);
+    resetTimer();
+  });
+
+  // 5. Mobile Touch Swipe Support
+  let startX = 0;
+  slider.addEventListener("touchstart", (e) => {
+    startX = e.changedTouches[0].screenX;
+    clearInterval(autoPlayInterval);
+  }, { passive: true });
+
+  slider.addEventListener("touchend", (e) => {
+    const diff = e.changedTouches[0].screenX - startX;
+    if (Math.abs(diff) > 45) {
+      goToSlide(diff < 0 ? currentIndex + 1 : currentIndex - 1);
+    }
+    resetTimer();
+  }, { passive: true });
+
+  // Initialize
+  goToSlide(0);
+  startTimer();
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  // Royyal Tourist Complete Fleet (From Your Posters)
+  const royyalFleets = [
+    { id: "dzire", name: "Maruti Swift Dzire", seats: "4+1 Seater", img: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=400&q=80" },
+    { id: "etios", name: "Toyota Etios", seats: "4+1 Seater", img: "https://images.unsplash.com/photo-1550355291-bbee04a92027?auto=format&fit=crop&w=400&q=80" },
+    { id: "ertiga", name: "Maruti Ertiga", seats: "6+1 Seater", img: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=400&q=80" },
+    { id: "crysta", name: "Toyota Innova Crysta", seats: "6+1 & 7+1 Seater", img: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=400&q=80" },
+    { id: "hycross", name: "Toyota Innova Hycross", seats: "6+1 Seater", img: "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=400&q=80" },
+    { id: "urbania", name: "Force Urbania", seats: "10+1 / 12+1 / 16+1 / 17 Seater", img: "https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&w=400&q=80" },
+    { id: "traveller", name: "Tempo Traveller", seats: "10 / 12 / 15 / 16 / 17 / 20 Seater", img: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=400&q=80" },
+    { id: "minibus", name: "AC Mini Bus", seats: "18 / 21 / 22 / 27 Seater", img: "https://images.unsplash.com/photo-1557223562-6c77ef16210f?auto=format&fit=crop&w=400&q=80" },
+    { id: "coach", name: "Luxury Coach / Bus", seats: "35 / 41 / 45 / 49 Seater", img: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=400&q=80" }
+  ];
+
+  // Royyal Tourist Packages Data (Extracted from Your 10 Posters)
+  const packagesData = [
+    {
+      id: "mathura-agra",
+      title: "Mathura - Vrindavan - Gokul - Barsana & Agra",
+      category: "spiritual",
+      duration: "3 Days / 2 Nights",
+      cover: "https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=900&q=80",
+      video: "https://assets.mixkit.co/videos/preview/mixkit-taj-mahal-in-india-43020-large.mp4",
+      photos: [
+        "https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=900&q=80"
+      ],
+      route: ["New Delhi", "Mathura", "Vrindavan", "Gokul", "Barsana", "Agra", "New Delhi"],
+      itinerary: [
+        "Delhi to Mathura (Shri Krishna Janmabhoomi) & Gokul Darshan",
+        "Vrindavan (Banke Bihari, Prem Mandir) & Barsana (Radha Rani Temple)",
+        "Agra (Taj Mahal, Agra Fort) & Evening Return to Delhi"
+      ]
+    },
+    {
+      id: "golden-triangle",
+      title: "Golden Triangle: Delhi - Agra - Jaipur",
+      category: "heritage",
+      duration: "5 Days / 4 Nights",
+      cover: "https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=900&q=80",
+      video: "https://assets.mixkit.co/videos/preview/mixkit-aerial-view-of-a-palace-in-india-43018-large.mp4",
+      photos: [
+        "https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=900&q=80"
+      ],
+      route: ["Delhi", "Mathura-Vrindavan", "Agra", "Jaipur", "Delhi"],
+      itinerary: [
+        "Delhi Sightseeing: India Gate, Qutub Minar, Lotus Temple, Red Fort",
+        "Delhi to Agra via Mathura-Vrindavan Darshan",
+        "Agra: Taj Mahal Sunrise, Agra Fort & Mehtab Bagh -> Drive to Jaipur",
+        "Jaipur: Amber Fort, Hawa Mahal, City Palace & Jantar Mantar",
+        "Jaipur Local Market & Return Drop to New Delhi"
+      ]
+    },
+    {
+      id: "amritsar-vaishnodevi",
+      title: "Amritsar, Vaishno Devi & Shivkhodi Trip",
+      category: "spiritual",
+      duration: "5 Days / 4 Nights",
+      cover: "https://images.unsplash.com/photo-1514222134-b57cbb8ce073?auto=format&fit=crop&w=900&q=80",
+      video: "https://assets.mixkit.co/videos/preview/mixkit-snowy-mountains-under-a-blue-sky-42882-large.mp4",
+      photos: [
+        "https://images.unsplash.com/photo-1514222134-b57cbb8ce073?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1588096344356-9b497caeeb64?auto=format&fit=crop&w=900&q=80"
+      ],
+      route: ["New Delhi", "Amritsar", "Katra (Vaishno Devi)", "Shivkhodi", "New Delhi"],
+      itinerary: [
+        "Delhi to Amritsar — Golden Temple & Wagah Border Evening",
+        "Amritsar to Katra Base Camp Stay",
+        "Maa Vaishno Devi Bhawan Darshan & Overnight Katra",
+        "Shivkhodi Holy Cave Darshan & Local Sightseeing",
+        "Katra to New Delhi Comfortable Return"
+      ]
+    },
+    {
+      id: "shimla-manali",
+      title: "Shimla - Kufri - Kullu - Manali Tour",
+      category: "hills",
+      duration: "6 Days / 5 Nights",
+      cover: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=900&q=80",
+      video: "https://assets.mixkit.co/videos/preview/mixkit-snowy-mountains-under-a-blue-sky-42882-large.mp4",
+      photos: [
+        "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1597074866923-dc0589150358?auto=format&fit=crop&w=900&q=80"
+      ],
+      route: ["Delhi", "Chandigarh", "Shimla", "Kufri", "Kullu", "Manali", "Delhi"],
+      itinerary: [
+        "Delhi to Shimla via Chandigarh — Mall Road & Ridge",
+        "Shimla & Kufri Snow Point Sightseeing",
+        "Shimla to Manali via Kullu Valley & Shawl Factory",
+        "Manali Local: Hadimba Temple, Vashisht & Mall Road",
+        "Solang Valley / Atal Tunnel Snow Adventure",
+        "Manali to New Delhi Return Drop"
+      ]
+    },
+    {
+      id: "uttarakhand-nainital",
+      title: "Jim Corbett, Nainital & Kainchi Dham",
+      category: "hills",
+      duration: "4 Days / 3 Nights",
+      cover: "https://images.unsplash.com/photo-1610715936287-6c2ad208cdbf?auto=format&fit=crop&w=900&q=80",
+      video: "https://assets.mixkit.co/videos/preview/mixkit-waterfall-in-forest-2213-large.mp4",
+      photos: [
+        "https://images.unsplash.com/photo-1610715936287-6c2ad208cdbf?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1561731216-c3a4d99437d5?auto=format&fit=crop&w=900&q=80"
+      ],
+      route: ["Delhi", "Jim Corbett", "Nainital", "Bhimtal", "Bhowali", "Kainchi Dham", "Delhi"],
+      itinerary: [
+        "Delhi to Jim Corbett — Jungle Safari & Resort Stay",
+        "Jim Corbett to Nainital — Naini Lake Boating & Mall Road",
+        "Bhimtal, Bhowali & Neem Karoli Baba (Kainchi Dham) Darshan",
+        "Nainital Morning View & Return to New Delhi"
+      ]
+    },
+    {
+      id: "char-dham",
+      title: "Sacred Char Dham Yatra",
+      category: "spiritual",
+      duration: "12 Days / 11 Nights",
+      cover: "https://images.unsplash.com/photo-1612438214708-f428a707dd4e?auto=format&fit=crop&w=900&q=80",
+      video: "https://assets.mixkit.co/videos/preview/mixkit-snowy-mountains-under-a-blue-sky-42882-large.mp4",
+      photos: [
+        "https://images.unsplash.com/photo-1612438214708-f428a707dd4e?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=900&q=80"
+      ],
+      route: ["New Delhi", "Haridwar", "Yamunotri", "Gangotri", "Kedarnath", "Badrinath", "New Delhi"],
+      itinerary: [
+        "Day 1-3: Delhi -> Haridwar -> Barkot -> Yamunotri Dham Darshan",
+        "Day 4-5: Uttarkashi -> Gangotri Dham Darshan",
+        "Day 6-8: Guptkashi -> Kedarnath Dham Trek / Helicopter",
+        "Day 9-10: Pipalkoti -> Badrinath Dham & Mana Village",
+        "Day 11-12: Rudraprayag -> Rishikesh -> New Delhi Drop"
+      ]
+    },
+    {
+      id: "mussoorie-rishikesh",
+      title: "Himalayan Adventure: Mussoorie - Kanatal - Rishikesh",
+      category: "hills",
+      duration: "8 Days / 7 Nights",
+      cover: "https://images.unsplash.com/photo-1596021688656-35fdc9ed0274?auto=format&fit=crop&w=900&q=80",
+      video: "https://assets.mixkit.co/videos/preview/mixkit-waterfall-in-forest-2213-large.mp4",
+      photos: [
+        "https://images.unsplash.com/photo-1596021688656-35fdc9ed0274?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1609766857041-ed402ea8069a?auto=format&fit=crop&w=900&q=80"
+      ],
+      route: ["Delhi", "Sahastradhara", "Mussoorie", "Dhanaulti", "Kanatal", "Rishikesh", "Haridwar", "Delhi"],
+      itinerary: [
+        "Delhi to Mussoorie (via Sahastradhara Waterfalls & Caves)",
+        "Mussoorie Local: Mall Road, Kempty Falls & Gun Hill",
+        "Mussoorie to Kanatal via Dhanaulti Eco Park",
+        "Kanatal Stay — Himalayan Views & Campfire",
+        "Kanatal to Rishikesh — Evening Ganga Aarti",
+        "Rishikesh Local: River Rafting, Laxman Jhula & Yoga",
+        "Rishikesh to Haridwar (Har Ki Pauri Aarti, Mansa Devi)",
+        "Haridwar to New Delhi Drop"
+      ]
+    }
+  ];
+
+  const cardsGrid = document.getElementById("rtCardsGrid");
+  const overlay = document.getElementById("rtDetailOverlay");
+  const closeBtn = document.getElementById("rtCloseDetail");
+  let activePackage = null;
+  let selectedFleet = royyalFleets[2]; // Default: Innova Crysta
+
+  // 1. Render Destination Cards
+  function renderCards(filter = "all") {
+    const list = filter === "all" ? packagesData : packagesData.filter(p => p.category === filter);
+    cardsGrid.innerHTML = list.map(pkg => `
+      <article class="rt-card" data-id="${pkg.id}">
+        <div class="rt-card-img">
+          <img src="${pkg.cover}" alt="${pkg.title}" loading="lazy" />
+          <span class="rt-card-cat">${pkg.category.toUpperCase()}</span>
+          <span class="rt-card-days">${pkg.duration}</span>
+        </div>
+        <div class="rt-card-body">
+          <h3>${pkg.title}</h3>
+          <p class="rt-card-route">📍 ${pkg.route.join(" → ")}</p>
+          <div class="rt-card-fleets">🚘 9 vehicle options • Cars, vans & buses</div>
+          <div class="rt-card-footer">
+            <span class="rt-tap-hint">Tap to view video & edit trip</span>
+            <button type="button" class="rt-open-btn">Customize →</button>
+          </div>
+        </div>
+      </article>
+    `).join("");
+
+    document.querySelectorAll(".rt-card").forEach(card => {
+      card.addEventListener("click", () => openDetail(card.dataset.id));
+    });
+  }
+
+  // 2. Open Expandable Detail & Customizer Section
+  function openDetail(pkgId) {
+    activePackage = packagesData.find(p => p.id === pkgId);
+    if (!activePackage) return;
+
+    document.getElementById("detCategory").textContent = `${activePackage.category.toUpperCase()} TOUR • ROYYAL TOURIST`;
+    document.getElementById("detTitle").textContent = activePackage.title;
+    document.getElementById("bkDuration").value = activePackage.duration;
+
+    // Render Media Viewer (Video + Photos)
+    renderMedia(activePackage);
+
+    // Render Route Pills
+    document.getElementById("detRouteFlow").innerHTML = activePackage.route
+      .map((stop, i) => `<span class="rt-route-pill">${stop}</span>${i < activePackage.route.length - 1 ? '<span class="rt-route-arrow">→</span>' : ''}`)
+      .join("");
+
+    // Render Editable Day-by-Day Itinerary
+    renderItinerary([...activePackage.itinerary]);
+
+    // Render Fleet Selector
+    renderFleets();
+
+    overlay.classList.add("open");
+    overlay.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+
+  function renderMedia(pkg) {
+    const main = document.getElementById("detMediaMain");
+    const thumbs = document.getElementById("detMediaThumbs");
+
+    const showVideo = () => {
+      main.innerHTML = `<video src="${pkg.video}" muted loop controls playsinline preload="none" poster="${pkg.cover}"></video>`;
+    };
+    const showPhoto = (src) => {
+      main.innerHTML = `<img src="${src}" alt="${pkg.title}" />`;
+    };
+
+    // Default to Video
+    showVideo();
+
+    thumbs.innerHTML = `
+      <div class="rt-mthumb active" data-type="video">
+        <img src="${pkg.cover}" alt="Video preview" />
+        <span class="play-tag">▶ Video</span>
+      </div>
+      ${pkg.photos.map((src, i) => `
+        <div class="rt-mthumb" data-type="photo" data-src="${src}">
+          <img src="${src}" alt="Photo ${i + 1}" />
+        </div>
+      `).join("")}
+    `;
+
+    thumbs.querySelectorAll(".rt-mthumb").forEach(t => {
+      t.addEventListener("click", () => {
+        thumbs.querySelectorAll(".rt-mthumb").forEach(x => x.classList.remove("active"));
+        t.classList.add("active");
+        if (t.dataset.type === "video") showVideo();
+        else showPhoto(t.dataset.src);
+      });
+    });
+  }
+
+  // 3. Editable Day-by-Day Itinerary
+  function renderItinerary(days) {
+    const container = document.getElementById("detItineraryList");
+    container.innerHTML = days.map((text, idx) => `
+      <div class="rt-day-item">
+        <span class="rt-day-badge">Day ${idx + 1}</span>
+        <input type="text" class="rt-day-input" value="${text}" />
+        <button type="button" class="rt-day-del" title="Remove Day">✕</button>
+      </div>
+    `).join("");
+
+    container.querySelectorAll(".rt-day-del").forEach(btn => {
+      btn.addEventListener("click", () => {
+        btn.parentElement.remove();
+        renumberDays();
+      });
+    });
+  }
+
+  function renumberDays() {
+    document.querySelectorAll("#detItineraryList .rt-day-badge").forEach((b, i) => {
+      b.textContent = `Day ${i + 1}`;
+    });
+  }
+
+  document.getElementById("addCustomStopBtn").addEventListener("click", () => {
+    const container = document.getElementById("detItineraryList");
+    const count = container.children.length + 1;
+    const div = document.createElement("div");
+    div.className = "rt-day-item";
+    div.innerHTML = `
+      <span class="rt-day-badge">Day ${count}</span>
+      <input type="text" class="rt-day-input" placeholder="Enter custom stop or stay..." />
+      <button type="button" class="rt-day-del" title="Remove Day">✕</button>
+    `;
+    div.querySelector(".rt-day-del").addEventListener("click", () => {
+      div.remove();
+      renumberDays();
+    });
+    container.appendChild(div);
+    div.querySelector("input").focus();
+  });
+
+  // 4. Fleet Selection
+  function renderFleets() {
+    const grid = document.getElementById("detFleetGrid");
+    grid.innerHTML = royyalFleets.map(f => `
+      <button type="button" class="rt-fleet-card ${f.id === selectedFleet.id ? "selected" : ""}" data-fid="${f.id}">
+        <img src="${f.img}" alt="" loading="lazy" />
+        <span class="rt-fleet-copy"><span class="rt-fleet-name">${f.name}</span>
+        <span class="rt-fleet-seats">${f.seats}</span></span>
+      </button>
+    `).join("");
+
+    document.getElementById("sumVehicle").textContent = `${selectedFleet.name} (${selectedFleet.seats})`;
+
+    grid.querySelectorAll(".rt-fleet-card").forEach(card => {
+      card.addEventListener("click", () => {
+        selectedFleet = royyalFleets.find(f => f.id === card.dataset.fid);
+        renderFleets();
+      });
+    });
+  }
+
+  // 5. Submit Customized Booking Directly to Royyal Tourist WhatsApp
+  document.getElementById("rtBookingForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const customDays = Array.from(document.querySelectorAll("#detItineraryList .rt-day-input"))
+      .map((inp, i) => `Day ${i + 1}: ${inp.value.trim()}`)
+      .filter(Boolean)
+      .join("%0A");
+
+    const msg =
+      `*New Customized Trip Inquiry — ROYYAL TOURIST*%0A` +
+      `--------------------------------%0A` +
+      `*Package:* ${activePackage.title}%0A` +
+      `*Duration:* ${document.getElementById("bkDuration").value}%0A` +
+      `*Travel Date:* ${document.getElementById("bkDate").value}%0A` +
+      `*Passengers:* ${document.getElementById("bkPersons").value}%0A` +
+      `*Vehicle Selected:* ${selectedFleet.name} (${selectedFleet.seats})%0A` +
+      `*Stay Preference:* ${document.getElementById("bkStayType").value}%0A` +
+      `*Pickup:* ${document.getElementById("bkPickup").value}%0A` +
+      `*Client Name:* ${document.getElementById("bkName").value}%0A` +
+      `*Phone:* ${document.getElementById("bkPhone").value}%0A` +
+      `*Notes:* ${document.getElementById("bkNotes").value || "None"}%0A%0A` +
+      `*Customized Plan:*%0A${customDays}`;
+
+    // Opens WhatsApp directly to Royyal Tourist (9999063307)
+    window.open(`https://wa.me/919999063307?text=${msg}`, "_blank");
+  });
+
+  // Close Detail Overlay
+  function closeDetail() {
+    overlay.classList.remove("open");
+    overlay.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    const vid = document.querySelector("#detMediaMain video");
+    if (vid) vid.pause();
+  }
+
+  closeBtn.addEventListener("click", closeDetail);
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) closeDetail();
+  });
+
+  // Category Filters
+  document.querySelectorAll("#rtFilterBar .rt-filter-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#rtFilterBar .rt-filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderCards(btn.dataset.cat);
+    });
+  });
+
+  // Default Date = Tomorrow
+  document.getElementById("bkDate").value = new Date(Date.now() + 86400000).toISOString().split("T")[0];
+
+  renderCards();
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  const royyalFleets = [
+    { id: "dzire", name: "Maruti Swift Dzire", seats: "4+1 Seater", img: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=400&q=80" },
+    { id: "etios", name: "Toyota Etios", seats: "4+1 Seater", img: "https://images.unsplash.com/photo-1550355291-bbee04a92027?auto=format&fit=crop&w=400&q=80" },
+    { id: "ertiga", name: "Maruti Ertiga", seats: "6+1 Seater", img: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=400&q=80" },
+    { id: "crysta", name: "Toyota Innova Crysta", seats: "6+1 & 7+1 Seater", img: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=400&q=80" },
+    { id: "hycross", name: "Toyota Innova Hycross", seats: "6+1 Seater", img: "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=400&q=80" },
+    { id: "urbania", name: "Force Urbania", seats: "10+1 / 12+1 / 16+1 / 17 Seater", img: "https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&w=400&q=80" },
+    { id: "traveller", name: "Tempo Traveller", seats: "10 / 12 / 15 / 16 / 17 / 20 Seater", img: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=400&q=80" },
+    { id: "minibus", name: "AC Mini Bus", seats: "18 / 21 / 22 / 27 Seater", img: "https://images.unsplash.com/photo-1557223562-6c77ef16210f?auto=format&fit=crop&w=400&q=80" },
+    { id: "coach", name: "Luxury Coach / Bus", seats: "35 / 41 / 45 / 49 Seater", img: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=400&q=80" }
+  ];
+
+  const packagesData = [
+    {
+      id: "mathura-agra", icon: "🛕", category: "spiritual",
+      title: "Mathura, Vrindavan & Agra",
+      duration: "3 Days / 2 Nights",
+      cover: "https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=1400&q=80",
+      video: "https://assets.mixkit.co/videos/preview/mixkit-taj-mahal-in-india-43020-large.mp4",
+      photos: [
+        "https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=900&q=80"
+      ],
+      highlights: "Krishna Janmabhoomi • Gokul • Barsana • Taj Mahal",
+      route: ["Delhi", "Mathura", "Vrindavan", "Gokul", "Barsana", "Agra", "Delhi"],
+      itinerary: [
+        "Delhi to Mathura (Krishna Janmabhoomi) & Gokul Darshan",
+        "Vrindavan (Banke Bihari, Prem Mandir) & Barsana (Radha Rani)",
+        "Agra (Taj Mahal, Agra Fort) & Return to New Delhi"
+      ]
+    },
+    {
+      id: "golden-triangle", icon: "🏰", category: "heritage",
+      title: "Golden Triangle: Delhi, Agra & Jaipur",
+      duration: "5 Days / 4 Nights",
+      cover: "https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=1400&q=80",
+      video: "https://assets.mixkit.co/videos/preview/mixkit-aerial-view-of-a-palace-in-india-43018-large.mp4",
+      photos: [
+        "https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=900&q=80"
+      ],
+      highlights: "Three iconic cities • Braj darshan • Forts and royal heritage",
+      route: ["Delhi", "Mathura", "Vrindavan", "Agra", "Jaipur", "Delhi"],
+      itinerary: [
+        "Delhi Sightseeing: India Gate, Qutub Minar, Lotus Temple, Red Fort",
+        "Delhi to Agra via Mathura-Vrindavan Darshan",
+        "Agra: Taj Mahal, Agra Fort, Mehtab Bagh -> Drive to Jaipur",
+        "Jaipur: Amber Fort, Hawa Mahal, City Palace & Jantar Mantar",
+        "Jaipur Shopping & Return to New Delhi"
+      ]
+    },
+    {
+      id: "amritsar-vaishnodevi", icon: "🙏", category: "spiritual",
+      title: "Amritsar & Vaishno Devi",
+      duration: "5 Days / 4 Nights",
+      cover: "https://images.unsplash.com/photo-1514222134-b57cbb8ce073?auto=format&fit=crop&w=1400&q=80",
+      video: "https://assets.mixkit.co/videos/preview/mixkit-snowy-mountains-under-a-blue-sky-42882-large.mp4",
+      photos: [
+        "https://images.unsplash.com/photo-1514222134-b57cbb8ce073?auto=format&fit=crop&w=900&q=80"
+      ],
+      highlights: "Golden Temple • Vaishno Devi • Shivkhodi",
+      route: ["Delhi", "Amritsar", "Katra", "Vaishno Devi", "Shivkhodi", "Delhi"],
+      itinerary: [
+        "Delhi to Amritsar — Golden Temple & Wagah Border",
+        "Amritsar to Katra Base Camp Stay",
+        "Maa Vaishno Devi Bhawan Darshan",
+        "Shivkhodi Holy Cave Darshan",
+        "Katra to New Delhi Comfortable Return"
+      ]
+    },
+    {
+      id: "shimla-manali", icon: "❄️", category: "hills",
+      title: "Shimla Kullu Manali",
+      duration: "6 Days / 5 Nights",
+      cover: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=1400&q=80",
+      video: "https://assets.mixkit.co/videos/preview/mixkit-snowy-mountains-under-a-blue-sky-42882-large.mp4",
+      photos: [
+        "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=900&q=80"
+      ],
+      highlights: "Scenic Himalayan drive • Kufri • Solang Valley • Atal Tunnel",
+      route: ["Delhi", "Chandigarh", "Shimla", "Kufri", "Kullu", "Manali", "Delhi"],
+      itinerary: [
+        "Delhi to Shimla via Chandigarh — Mall Road",
+        "Shimla & Kufri Snow Point",
+        "Shimla to Manali via Kullu Valley",
+        "Manali Local: Hadimba Temple & Mall Road",
+        "Solang Valley / Atal Tunnel Adventure",
+        "Manali to New Delhi Return"
+      ]
+    },
+    {
+      id: "uttarakhand-nainital", icon: "🐅", category: "hills",
+      title: "Corbett, Nainital & Kainchi Dham",
+      duration: "4 Days / 3 Nights",
+      cover: "https://images.unsplash.com/photo-1610715936287-6c2ad208cdbf?auto=format&fit=crop&w=1400&q=80",
+      video: "https://assets.mixkit.co/videos/preview/mixkit-waterfall-in-forest-2213-large.mp4",
+      photos: [
+        "https://images.unsplash.com/photo-1610715936287-6c2ad208cdbf?auto=format&fit=crop&w=900&q=80"
+      ],
+      highlights: "Jim Corbett • Nainital Lake • Bhimtal • Kainchi Dham",
+      route: ["Delhi", "Jim Corbett", "Nainital", "Bhimtal", "Bhowali", "Kainchi Dham", "Delhi"],
+      itinerary: [
+        "Delhi to Jim Corbett Jungle Safari & Resort Stay",
+        "Jim Corbett to Nainital — Naini Lake & Mall Road",
+        "Bhimtal, Bhowali & Neem Karoli Baba (Kainchi Dham)",
+        "Nainital to New Delhi Return"
+      ]
+    },
+    {
+      id: "char-dham", icon: "🏔️", category: "spiritual",
+      title: "Char Dham Yatra",
+      duration: "12 Days / 11 Nights",
+      cover: "https://images.unsplash.com/photo-1612438214708-f428a707dd4e?auto=format&fit=crop&w=1400&q=80",
+      video: "https://assets.mixkit.co/videos/preview/mixkit-snowy-mountains-under-a-blue-sky-42882-large.mp4",
+      photos: ["https://images.unsplash.com/photo-1612438214708-f428a707dd4e?auto=format&fit=crop&w=900&q=80"],
+      highlights: "Yamunotri • Gangotri • Kedarnath • Badrinath",
+      route: ["New Delhi", "Haridwar", "Yamunotri", "Gangotri", "Kedarnath", "Badrinath", "New Delhi"],
+      itinerary: [
+        "Day 1: Delhi to Haridwar; evening Ganga Aarti",
+        "Day 2: Haridwar to Barkot via Mussoorie",
+        "Day 3: Yamunotri darshan; return to Barkot",
+        "Day 4: Barkot to Uttarkashi",
+        "Day 5: Gangotri darshan; return to Uttarkashi",
+        "Day 6: Uttarkashi to Guptkashi",
+        "Day 7: Kedarnath trek and darshan",
+        "Day 8: Kedarnath to Guptkashi",
+        "Day 9: Guptkashi to Badrinath via Chopta and Joshimath",
+        "Day 10: Badrinath darshan; drive toward Rishikesh",
+        "Days 11-12: Return to Delhi"
+      ]
+    },
+    {
+      id: "himalayan-5n6d", icon: "🌊", category: "hills",
+      title: "Himalayan Adventure",
+      duration: "6 Days / 5 Nights",
+      cover: "https://images.unsplash.com/photo-1596021688656-35fdc9ed0274?auto=format&fit=crop&w=1400&q=80",
+      video: "https://assets.mixkit.co/videos/preview/mixkit-waterfall-in-forest-2213-large.mp4",
+      photos: ["https://images.unsplash.com/photo-1596021688656-35fdc9ed0274?auto=format&fit=crop&w=900&q=80"],
+      highlights: "Sahastradhara • Mussoorie • Kanatal • Rishikesh Ganga Aarti",
+      route: ["Delhi", "Sahastradhara", "Mussoorie", "Kanatal", "Dhanaulti", "Rishikesh", "Haridwar", "Delhi"],
+      itinerary: [
+        "Day 1: Delhi to Sahastradhara, then Mussoorie",
+        "Day 2: Mussoorie sightseeing — Mall Road, Kempty Falls and Gun Hill",
+        "Day 3: Mussoorie to Dhanaulti and Kanatal",
+        "Day 4: Kanatal stay with Himalayan views",
+        "Day 5: Kanatal to Rishikesh; Ganga Aarti",
+        "Day 6: Rishikesh sightseeing and return toward Delhi"
+      ]
+    },
+    {
+      id: "mussoorie-8d7n", icon: "🏕️", category: "hills",
+      title: "Mussoorie Kanatal Grand",
+      duration: "8 Days / 7 Nights",
+      cover: "https://images.unsplash.com/photo-1609766857041-ed402ea8069a?auto=format&fit=crop&w=1400&q=80",
+      video: "https://assets.mixkit.co/videos/preview/mixkit-waterfall-in-forest-2213-large.mp4",
+      photos: [
+        "https://images.unsplash.com/photo-1609766857041-ed402ea8069a?auto=format&fit=crop&w=900&q=80"
+      ],
+      highlights: "Mussoorie • Dhanaulti • Kanatal • Rishikesh • Haridwar",
+      route: ["Delhi", "Mussoorie", "Dhanaulti", "Kanatal", "Rishikesh", "Haridwar", "Delhi"],
+      itinerary: [
+        "Day 1: Delhi - Mussoorie",
+        "Day 2: Mussoorie Local",
+        "Day 3: Mussoorie to Kanatal via Dhanaulti",
+        "Day 4: Kanatal Stay",
+        "Day 5: Kanatal to Rishikesh",
+        "Day 6: Rishikesh Local",
+        "Day 7: Rishikesh to Haridwar",
+        "Day 8: Haridwar to Delhi Drop"
+      ]
+    },
+    {
+      id: "rajasthan-grand-tour", icon: "🏰", category: "heritage",
+      title: "Rajasthan Heritage Tour",
+      duration: "Customizable Tour",
+      cover: "https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=1400&q=80",
+      video: "https://assets.mixkit.co/videos/preview/mixkit-aerial-view-of-a-palace-in-india-43018-large.mp4",
+      photos: ["https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=900&q=80"],
+      highlights: "Best season: Oct–Mar • Royal forts • Desert safaris • Local culture",
+      route: ["Delhi", "Jaipur", "Jodhpur", "Jaisalmer", "Bikaner", "Udaipur", "Pushkar", "Mount Abu", "Delhi"],
+      itinerary: [
+        "Explore Jaipur — Amber Fort, Hawa Mahal and City Palace",
+        "Discover Jodhpur, the Blue City and Mehrangarh Fort",
+        "Visit Jaisalmer's golden fort and desert dunes",
+        "See Bikaner and its historic desert architecture",
+        "Enjoy Udaipur's lakes and royal palaces",
+        "Visit Pushkar's sacred lake and Brahma Temple",
+        "Add Mount Abu, Rajasthan's hill station, to your route",
+        "Brochure recommends October to March as the best travel season",
+        "The route and number of days can be customized"
+      ]
+    },
+    {
+      id: "khatu-salasar-jeen-mata", icon: "🙏", category: "spiritual",
+      title: "Khatu Shyam, Salasar & Jeen Mata",
+      duration: "Customizable Tour",
+      cover: "https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=1400&q=80",
+      video: "https://assets.mixkit.co/videos/preview/mixkit-aerial-view-of-a-palace-in-india-43018-large.mp4",
+      photos: ["https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=900&q=80"],
+      highlights: "Khatu Shyam Ji • Salasar Balaji • Jeen Mata Mandir",
+      route: ["Delhi", "Khatu Shyam Ji", "Salasar Balaji", "Jeen Mata Mandir", "Delhi"],
+      itinerary: [
+        "Depart Delhi for Khatu Shyam Ji darshan",
+        "Continue to Salasar Balaji for darshan",
+        "Visit Jeen Mata Mandir",
+        "Return to Delhi; trip duration can be customized"
+      ]
+    },
+    {
+      id: "hemkund-sahib-yatra", icon: "🕊️", category: "spiritual",
+      title: "Hemkund Sahib Yatra",
+      duration: "Customizable Tour",
+      cover: "https://images.unsplash.com/photo-1612438214708-f428a707dd4e?auto=format&fit=crop&w=1400&q=80",
+      video: "https://assets.mixkit.co/videos/preview/mixkit-snowy-mountains-under-a-blue-sky-42882-large.mp4",
+      photos: ["https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=900&q=80"],
+      highlights: "Haridwar • Rishikesh • Govindghat • Ghangaria • Hemkund Sahib",
+      route: ["Delhi", "Haridwar", "Rishikesh", "Govindghat", "Ghangaria", "Hemkund Sahib", "Delhi"],
+      itinerary: [
+        "Travel from Delhi to Haridwar and Rishikesh",
+        "Continue through the Himalayan route to Govindghat",
+        "Proceed to Ghangaria, the base for the Hemkund Sahib trek",
+        "Visit Hemkund Sahib and return via Ghangaria and Govindghat",
+        "Route and rest days can be customized for your group"
+      ]
+    },
+    {
+      id: "ayodhya-kashi-pilgrimage", icon: "🛕", category: "spiritual",
+      title: "Ayodhya, Kashi & Gaya Pilgrimage",
+      duration: "Customizable Tour",
+      cover: "https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=1400&q=80",
+      video: "https://assets.mixkit.co/videos/preview/mixkit-taj-mahal-in-india-43020-large.mp4",
+      photos: ["https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=900&q=80"],
+      highlights: "Ayodhya • Naimisharanya • Prayagraj • Kashi • Gaya • Bodhgaya",
+      route: ["Delhi", "Ayodhya", "Naimisharanya", "Prayagraj", "Kashi", "Gaya", "Bodhgaya", "Delhi"],
+      itinerary: [
+        "Begin the pilgrimage from Delhi to Ayodhya",
+        "Visit Naimisharanya and continue to Prayagraj",
+        "Explore Kashi and its sacred ghats and temples",
+        "Continue to Gaya and Bodhgaya",
+        "Return to Delhi; stops and duration can be customized"
+      ]
+    }
+  ];
+
+  const cardsGrid = document.getElementById("rtCardsGrid");
+  const bgLayer = document.getElementById("rtBgLayer");
+  const hudNumbers = document.getElementById("rtHudNumbers");
+  const overlay = document.getElementById("rtDetailOverlay");
+  const closeBtn = document.getElementById("rtCloseDetail");
+
+  let filteredPackages = [...packagesData];
+  let activePackage = packagesData[0];
+  let selectedFleet = royyalFleets[2];
+
+  // Update Dynamic Background & Bottom HUD
+  function setShowcasePreview(pkg, idx) {
+    bgLayer.style.backgroundImage = `url('${pkg.cover}')`;
+    document.getElementById("rtHeroTitle").textContent = pkg.title;
+    document.getElementById("hudDuration").textContent = pkg.duration;
+    document.getElementById("hudStops").textContent = `${pkg.route.length} Key Stops`;
+
+    document.querySelectorAll(".rt-poster-card").forEach((c, i) => {
+      c.classList.toggle("active-card", i === idx);
+    });
+    document.querySelectorAll(".rt-num-dot").forEach((d, i) => {
+      d.classList.toggle("active", i === idx);
+    });
+  }
+
+  // Render Video-Style Poster Cards
+  function renderCards(filter = "all") {
+    filteredPackages = filter === "all" ? packagesData : packagesData.filter(p => p.category === filter);
+
+    cardsGrid.innerHTML = filteredPackages.map((pkg, idx) => `
+      <article class="rt-poster-card ${idx === 0 ? "active-card" : ""}" data-id="${pkg.id}" data-idx="${idx}">
+        <img src="${pkg.cover}" alt="${pkg.title}" loading="lazy" />
+        <div class="rt-poster-shade"></div>
+        <div class="rt-poster-circle">${pkg.icon}</div>
+        <span class="rt-poster-days">${pkg.duration}</span>
+        <div class="rt-poster-info">
+          <h3>${pkg.title}</h3>
+          <p class="rt-poster-sub">${pkg.route.join(" • ")}</p>
+          <p class="rt-poster-highlights">${pkg.highlights || "Custom route and comfortable travel"}</p>
+          <span class="rt-poster-cta">View itinerary & book →</span>
+        </div>
+      </article>
+    `).join("");
+
+    hudNumbers.innerHTML = filteredPackages.map((_, idx) => `
+      <button type="button" class="rt-num-dot ${idx === 0 ? "active" : ""}" data-idx="${idx}">${idx + 1}</button>
+    `).join("");
+
+    document.querySelectorAll(".rt-poster-card").forEach((card, idx) => {
+      card.addEventListener("mouseenter", () => setShowcasePreview(filteredPackages[idx], idx));
+      card.addEventListener("click", () => openDetail(card.dataset.id));
+    });
+
+    document.querySelectorAll(".rt-num-dot").forEach((dot, idx) => {
+      dot.addEventListener("click", () => {
+        setShowcasePreview(filteredPackages[idx], idx);
+        const targetCard = cardsGrid.children[idx];
+        if (targetCard) targetCard.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      });
+    });
+
+    if (filteredPackages.length) setShowcasePreview(filteredPackages[0], 0);
+  }
+
+  // Carousel Scroll Arrows
+  document.getElementById("rtScrollLeft").addEventListener("click", () => {
+    cardsGrid.scrollBy({ left: -310, behavior: "smooth" });
+  });
+  document.getElementById("rtScrollRight").addEventListener("click", () => {
+    cardsGrid.scrollBy({ left: 310, behavior: "smooth" });
+  });
+
+  // Open Detail & Customizer Overlay
+  function openDetail(pkgId) {
+    activePackage = packagesData.find(p => p.id === pkgId);
+    if (!activePackage) return;
+
+    document.getElementById("detCategory").textContent = `${activePackage.category.toUpperCase()} TOUR • ROYYAL TOURIST`;
+    document.getElementById("detTitle").textContent = activePackage.title;
+    document.getElementById("bkDuration").value = activePackage.duration;
+
+    renderMedia(activePackage);
+
+    document.getElementById("detRouteFlow").innerHTML = activePackage.route
+      .map((s, i) => `<span class="rt-route-pill">${s}</span>${i < activePackage.route.length - 1 ? '<span class="rt-route-arrow">→</span>' : ''}`)
+      .join("");
+
+    renderItinerary([...activePackage.itinerary]);
+    renderFleets();
+
+    overlay.classList.add("open");
+    overlay.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+
+  function renderMedia(pkg) {
+    const main = document.getElementById("detMediaMain");
+    const thumbs = document.getElementById("detMediaThumbs");
+    const showVideo = () => { main.innerHTML = `<video src="${pkg.video}" muted loop controls playsinline preload="none" poster="${pkg.cover}"></video>`; };
+    const showPhoto = (src) => { main.innerHTML = `<img src="${src}" alt="${pkg.title}" />`; };
+
+    showVideo();
+
+    thumbs.innerHTML = `
+      <div class="rt-mthumb active" data-type="video">
+        <img src="${pkg.cover}" alt="Video" /><span class="play-tag">▶ Video</span>
+      </div>
+      ${pkg.photos.map((src, i) => `
+        <div class="rt-mthumb" data-type="photo" data-src="${src}">
+          <img src="${src}" alt="Photo ${i + 1}" />
+        </div>
+      `).join("")}
+    `;
+
+    thumbs.querySelectorAll(".rt-mthumb").forEach(t => {
+      t.addEventListener("click", () => {
+        thumbs.querySelectorAll(".rt-mthumb").forEach(x => x.classList.remove("active"));
+        t.classList.add("active");
+        t.dataset.type === "video" ? showVideo() : showPhoto(t.dataset.src);
+      });
+    });
+  }
+
+  function renderItinerary(days) {
+    const container = document.getElementById("detItineraryList");
+    container.innerHTML = days.map((text, idx) => `
+      <div class="rt-day-item">
+        <span class="rt-day-badge">Day ${idx + 1}</span>
+        <input type="text" class="rt-day-input" value="${text}" />
+        <button type="button" class="rt-day-del" title="Remove">✕</button>
+      </div>
+    `).join("");
+
+    container.querySelectorAll(".rt-day-del").forEach(btn => {
+      btn.addEventListener("click", () => { btn.parentElement.remove(); renumberDays(); });
+    });
+  }
+
+  function renumberDays() {
+    document.querySelectorAll("#detItineraryList .rt-day-badge").forEach((b, i) => { b.textContent = `Day ${i + 1}`; });
+  }
+
+  document.getElementById("addCustomStopBtn").addEventListener("click", () => {
+    const container = document.getElementById("detItineraryList");
+    const div = document.createElement("div");
+    div.className = "rt-day-item";
+    div.innerHTML = `
+      <span class="rt-day-badge">Day ${container.children.length + 1}</span>
+      <input type="text" class="rt-day-input" placeholder="Enter custom stop or stay..." />
+      <button type="button" class="rt-day-del">✕</button>
+    `;
+    div.querySelector(".rt-day-del").addEventListener("click", () => { div.remove(); renumberDays(); });
+    container.appendChild(div);
+    div.querySelector("input").focus();
+  });
+
+  function renderFleets() {
+    const grid = document.getElementById("detFleetGrid");
+    grid.innerHTML = royyalFleets.map(f => `
+      <button type="button" class="rt-fleet-card ${f.id === selectedFleet.id ? "selected" : ""}" data-fid="${f.id}">
+        <img src="${f.img}" alt="" loading="lazy" />
+        <span class="rt-fleet-copy"><span class="rt-fleet-name">${f.name}</span>
+        <span class="rt-fleet-seats">${f.seats}</span></span>
+      </button>
+    `).join("");
+
+    document.getElementById("sumVehicle").textContent = `${selectedFleet.name} (${selectedFleet.seats})`;
+
+    grid.querySelectorAll(".rt-fleet-card").forEach(card => {
+      card.addEventListener("click", () => {
+        selectedFleet = royyalFleets.find(f => f.id === card.dataset.fid);
+        renderFleets();
+      });
+    });
+  }
+
+  document.getElementById("rtBookingForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const customDays = Array.from(document.querySelectorAll("#detItineraryList .rt-day-input"))
+      .map((inp, i) => `Day ${i + 1}: ${inp.value.trim()}`).filter(Boolean).join("%0A");
+
+    const msg =
+      `*New Customized Trip Inquiry — ROYYAL TOURIST*%0A` +
+      `--------------------------------%0A` +
+      `*Package:* ${activePackage.title}%0A` +
+      `*Duration:* ${document.getElementById("bkDuration").value}%0A` +
+      `*Travel Date:* ${document.getElementById("bkDate").value}%0A` +
+      `*Passengers:* ${document.getElementById("bkPersons").value}%0A` +
+      `*Vehicle:* ${selectedFleet.name} (${selectedFleet.seats})%0A` +
+      `*Stay:* ${document.getElementById("bkStayType").value}%0A` +
+      `*Pickup:* ${document.getElementById("bkPickup").value}%0A` +
+      `*Client:* ${document.getElementById("bkName").value}%0A` +
+      `*Phone:* ${document.getElementById("bkPhone").value}%0A` +
+      `*Notes:* ${document.getElementById("bkNotes").value || "None"}%0A%0A` +
+      `*Customized Plan:*%0A${customDays}`;
+
+    window.open(`https://wa.me/919999063307?text=${msg}`, "_blank");
+  });
+
+  function closeDetail() {
+    overlay.classList.remove("open");
+    overlay.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    const vid = document.querySelector("#detMediaMain video");
+    if (vid) vid.pause();
+  }
+
+  closeBtn.addEventListener("click", closeDetail);
+  overlay.addEventListener("click", (e) => { if (e.target === overlay) closeDetail(); });
+
+  document.querySelectorAll("#rtFilterBar .rt-filter-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#rtFilterBar .rt-filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderCards(btn.dataset.cat);
+    });
+  });
+
+  document.getElementById("bkDate").value = new Date(Date.now() + 86400000).toISOString().split("T")[0];
+  renderCards();
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  // Complete Royyal Tourist Fleet (From Your Posters)
+  const fleetData = [
+    {
+      id: "dzire",
+      name: "Maruti Swift Dzire",
+      category: "cars",
+      catLabel: "SEDAN CAR",
+      seatsLabel: "4+1 Seater",
+      variants: ["4+1 Seater AC Sedan"],
+      ac: "Chilled AC",
+      luggage: "2-3 Medium Bags",
+      img: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80",
+      tagline: "Most economical & comfortable sedan for couples and small families.",
+      features: ["Well-Maintained AC", "Experienced Chauffeur", "Music System & Charging", "Clean Seat Covers"],
+      idealFor: ["Delhi Local", "Agra Same Day", "Mathura-Vrindavan", "Airport Transfer"]
+    },
+    {
+      id: "etios",
+      name: "Toyota Etios",
+      category: "cars",
+      catLabel: "COMFORT SEDAN",
+      seatsLabel: "4+1 Seater",
+      variants: ["4+1 Seater AC Sedan"],
+      ac: "Super Cool AC",
+      luggage: "3 Large Bags",
+      img: "https://images.unsplash.com/photo-1550355291-bbee04a92027?auto=format&fit=crop&w=900&q=80",
+      tagline: "Spacious legroom and extra-large boot space for long highway trips.",
+      features: ["Extra Legroom", "Large Boot Space", "Smooth Highway Ride", "24x7 Support"],
+      idealFor: ["Golden Triangle", "Jaipur Trip", "Outstation Duty", "Corporate Travel"]
+    },
+    {
+      id: "aura",
+      name: "Hyundai Aura",
+      category: "cars",
+      catLabel: "COMPACT SEDAN",
+      seatsLabel: "4+1 Seater",
+      variants: ["4+1 Seater AC Sedan"],
+      ac: "Chilled AC",
+      luggage: "2-3 Medium Bags",
+      gallery: ["0034", "0035", "0036", "0037", "0038", "0039", "0040", "0041"].map(n => `assets/vehicles/gallery/IMG-20261205-WA${n}.jpg`),
+      img: "assets/vehicles/gallery/IMG-20261205-WA0034.jpg",
+      tagline: "Comfortable compact sedan for local rides and outstation travel.",
+      features: ["Air Conditioning", "Comfortable Seating", "Experienced Chauffeur", "Clean Interiors"],
+      idealFor: ["Delhi Local", "Airport Transfer", "Agra Same Day", "Small Families"]
+    },
+    {
+      id: "ertiga",
+      name: "Maruti Ertiga",
+      category: "cars",
+      catLabel: "ECONOMY MUV",
+      seatsLabel: "6+1 Seater",
+      variants: ["6+1 Seater AC MUV"],
+      ac: "Dual Row AC",
+      luggage: "3-4 Bags + Carrier",
+      img: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=900&q=80",
+      tagline: "Budget-friendly 7-seater family MUV with roof luggage carrier.",
+      features: ["Roof Luggage Carrier", "Dual AC Vents", "Comfortable 3 Rows", "Economy Rates"],
+      idealFor: ["Family Trips", "Nainital & Corbett", "Haridwar-Rishikesh", "Weekend Getaways"]
+    },
+    {
+      id: "crysta",
+      name: "Toyota Innova Crysta",
+      category: "cars",
+      catLabel: "PREMIUM MUV",
+      seatsLabel: "6+1 & 7+1 Seater",
+      variants: ["6+1 Captain Seats", "7+1 Bench Seat"],
+      ac: "Automatic Climate AC",
+      luggage: "4-5 Large Bags",
+      gallery: ["0058", "0059", "0060", "0091", "0092", "0093"].map(n => `assets/vehicles/gallery/IMG-20261205-WA${n}.jpg`),
+      img: "assets/vehicles/gallery/IMG-20261205-WA0058.jpg",
+      tagline: "India's #1 highway & mountain cruiser with unmatched ride comfort.",
+      features: ["Captain Seat Option", "Hill-Ready Power", "Plush Leather Interiors", "Charging Points"],
+      idealFor: ["Char Dham Yatra", "Shimla-Manali", "VIP & Corporate", "Long Family Tours"]
+    },
+    {
+      id: "hycross",
+      name: "Toyota Innova Hycross",
+      category: "cars",
+      catLabel: "LUXURY HYBRID",
+      seatsLabel: "6+1 Seater",
+      variants: ["6+1 Luxury Ottoman Seats"],
+      ac: "Multi-Zone AC",
+      luggage: "4-5 Large Bags",
+      img: "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=900&q=80",
+      tagline: "Ultra-silent luxury hybrid cabin with ottoman reclining seats.",
+      features: ["Ottoman Recliner Seats", "Panoramic Sunroof", "Whisper-Quiet Cabin", "Premium Sound"],
+      idealFor: ["Luxury Golden Triangle", "VIP Guests", "Executive Travel", "Honeymoon Tours"]
+    },
+    {
+      id: "urbania",
+      name: "Force Urbania",
+      category: "traveller",
+      catLabel: "LUXURY VAN",
+      seatsLabel: "10+1 / 12+1 / 16+1 / 17 Seater",
+      variants: ["10+1 Seater", "12+1 Seater", "16+1 Seater", "17 Seater"],
+      ac: "Individual AC Vents",
+      luggage: "12+ Large Bags",
+      gallery: ["0078", "0079", "0080", "0081", "0082", "0083", "0084", "0085", "0086", "0087", "0088", "0089"].map(n => `assets/vehicles/gallery/IMG-20261205-WA${n}.jpg`),
+      img: "assets/vehicles/gallery/IMG-20261205-WA0078.jpg",
+      tagline: "Next-generation European-style luxury van with zero cabin noise.",
+      features: ["Reclining Sofa Seats", "Individual Reading Lights", "USB Ports Every Seat", "Panoramic Windows"],
+      idealFor: ["Char Dham Groups", "Destination Weddings", "Corporate Offsites", "Himachal Tours"]
+    },
+    {
+      id: "traveller",
+      name: "Tempo Traveller",
+      category: "traveller",
+      catLabel: "GROUP TRAVELLER",
+      seatsLabel: "10 / 12 / 15 / 16 / 17 / 20 Seater",
+      variants: ["10 Seater", "12 Seater", "15 Seater", "16 Seater", "17 Seater", "20 Seater"],
+      ac: "Heavy-Duty AC",
+      luggage: "Huge Roof + Rear Space",
+      gallery: ["0019", "0020", "0021", "0022", "0023", "0024", "0025", "0026", "0027", "0029", "0030", "0031", "0032", "0033", "0042", "0043", "0044", "0045", "0046", "0047", "0048", "0049"].map(n => `assets/vehicles/gallery/IMG-20261205-WA${n}.jpg`).concat(["assets/vehicles/gallery/IMG-20260209-WA0019.jpg", "assets/vehicles/gallery/IMG-20260130-WA0031.jpg", "assets/vehicles/gallery/IMG-20260130-WA0033.jpg", "assets/vehicles/gallery/IMG-20260130-WA0037.jpg"]),
+      img: "assets/vehicles/gallery/IMG-20261205-WA0019.jpg",
+      tagline: "Most popular group vehicle for joint families, friends & yatras.",
+      features: ["Pushback Seats", "LED TV & Music System", "Ample Luggage Space", "Ice Box & First Aid"],
+      idealFor: ["Vaishno Devi & Amritsar", "Char Dham Yatra", "Friends Road Trips", "Pilgrimage Tours"]
+    },
+    {
+      id: "minibus",
+      name: "AC Mini Bus",
+      category: "bus",
+      catLabel: "MINI COACH",
+      seatsLabel: "18 / 21 / 22 / 27 Seater",
+      variants: ["18 Seater", "21 Seater", "22 Seater", "27 Seater"],
+      ac: "Roof-Mounted AC",
+      luggage: "20+ Large Bags",
+      gallery: ["0062", "0063", "0064", "0065", "0067", "0068", "0069", "0070", "0071", "0072", "0073", "0074", "0075"].map(n => `assets/vehicles/gallery/IMG-20261205-WA${n}.jpg`).concat(["assets/vehicles/gallery/IMG-20261205-WA0061.jpg"]),
+      img: "assets/vehicles/gallery/IMG-20261205-WA0062.jpg",
+      tagline: "Agile hill-ready AC mini buses designed for medium-sized groups.",
+      features: ["2x2 Pushback Seats", "Wide Aisle & Headroom", "Mic & Entertainment", "Hill-Expert Driver"],
+      idealFor: ["Char Dham Yatra", "Wedding Baraat", "College Trips", "Joint Family Tours"]
+    },
+    {
+      id: "coach",
+      name: "Luxury Coach / Bus",
+      category: "bus",
+      catLabel: "LUXURY COACH",
+      seatsLabel: "35 / 41 / 45 / 49 Seater",
+      variants: ["35 Seater", "41 Seater", "45 Seater", "49 Seater"],
+      ac: "High-Capacity AC",
+      luggage: "Under-Floor Boot",
+      gallery: ["0052", "0050", "0051", "0053", "0054", "0055", "0056", "0057", "0090", "0097", "0098"].map(n => `assets/vehicles/gallery/IMG-20261205-WA${n}.jpg`),
+      img: "assets/vehicles/gallery/IMG-20261205-WA0052.jpg",
+      tagline: "Full-size air-suspension luxury coaches for large groups & events.",
+      features: ["Air Suspension Ride", "Under-Floor Luggage Bay", "Reclining Luxury Seats", "PA Mic & LED Screens"],
+      idealFor: ["Large Group Tours", "Corporate Events", "Wedding Guests", "All-India Yatras"]
+    }
+  ];
+
+  const grid = document.getElementById("rfGrid");
+  const overlay = document.getElementById("rfModalOverlay");
+  const closeBtn = document.getElementById("rfModalClose");
+
+  let activeVehicle = null;
+  let selectedVariant = "";
+
+  // 1. Render Vehicle Cards
+  function renderFleet(cat = "all") {
+    const list = cat === "all" ? fleetData : fleetData.filter(v => v.category === cat);
+
+    grid.innerHTML = list.map(v => `
+      <article class="rf-card" data-id="${v.id}">
+        <div class="rf-card-visual">
+          <img src="${v.img}" alt="${v.name}" loading="lazy" />
+          <span class="rf-cat-pill">${v.catLabel}</span>
+          <span class="rf-seat-pill">${v.seatsLabel}</span>
+        </div>
+        <div class="rf-card-body">
+          <h3>${v.name}</h3>
+          <p class="rf-card-desc">${v.tagline}</p>
+          <div class="rf-mini-tags">
+            <span class="rf-mini-tag">❄️ ${v.ac}</span>
+            <span class="rf-mini-tag">🧳 ${v.luggage}</span>
+          </div>
+          <div class="rf-card-footer">
+            <span class="rf-rate-badge">✓ Economy Rates</span>
+            <button type="button" class="rf-inspect-btn">View Details →</button>
+          </div>
+        </div>
+      </article>
+    `).join("");
+
+    // Cursor-follow Spotlight Glow + Click to Open Modal
+    document.querySelectorAll(".rf-card").forEach(card => {
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+        card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+      });
+
+      card.addEventListener("click", () => openVehicleModal(card.dataset.id));
+    });
+  }
+
+  // 2. Open Vehicle Inspector Modal
+  function openVehicleModal(id) {
+    activeVehicle = fleetData.find(v => v.id === id);
+    if (!activeVehicle) return;
+
+    selectedVariant = activeVehicle.variants[0];
+
+    document.getElementById("vmCategory").textContent = `${activeVehicle.catLabel} • ROYYAL TOURIST`;
+    document.getElementById("vmImage").src = activeVehicle.img;
+    document.getElementById("vmImage").alt = activeVehicle.name;
+    const gallery = activeVehicle.gallery || [activeVehicle.img];
+    const thumbs = document.getElementById("vmGalleryThumbs");
+    thumbs.innerHTML = gallery.map((src, index) => `
+      <button type="button" class="rf-gallery-thumb ${index === 0 ? "selected" : ""}" data-src="${src}" aria-label="Show photo ${index + 1} of ${activeVehicle.name}">
+        <img src="${src}" alt="" loading="lazy" />
+      </button>
+    `).join("");
+    thumbs.querySelectorAll(".rf-gallery-thumb").forEach(button => {
+      button.addEventListener("click", () => {
+        document.getElementById("vmImage").src = button.dataset.src;
+        thumbs.querySelectorAll(".rf-gallery-thumb").forEach(thumb => thumb.classList.toggle("selected", thumb === button));
+      });
+    });
+    document.getElementById("vmAc").textContent = activeVehicle.ac;
+    document.getElementById("vmLuggage").textContent = activeVehicle.luggage;
+    document.getElementById("vmName").textContent = activeVehicle.name;
+    document.getElementById("vmTagline").textContent = activeVehicle.tagline;
+
+    // Render Clickable Seater Variants
+    const varBox = document.getElementById("vmVariants");
+    varBox.innerHTML = activeVehicle.variants.map((v, i) => `
+      <button type="button" class="rf-variant-btn ${i === 0 ? "selected" : ""}" data-val="${v}">${v}</button>
+    `).join("");
+
+    varBox.querySelectorAll(".rf-variant-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        varBox.querySelectorAll(".rf-variant-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedVariant = btn.dataset.val;
+      });
+    });
+
+    // Render Features
+    document.getElementById("vmFeatures").innerHTML = activeVehicle.features
+      .map(f => `<li>${f}</li>`).join("");
+
+    // Render Ideal For Tags
+    document.getElementById("vmIdeal").innerHTML = activeVehicle.idealFor
+      .map(t => `<span class="rf-ideal-tag">${t}</span>`).join("");
+
+    overlay.classList.add("open");
+    overlay.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+
+  // 3. Submit Vehicle Booking to WhatsApp
+  document.getElementById("rfQuickBookForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const msg =
+      `*Vehicle Booking Inquiry — ROYYAL TOURIST*%0A` +
+      `--------------------------------%0A` +
+      `*Vehicle:* ${activeVehicle.name}%0A` +
+      `*Seater Option:* ${selectedVariant}%0A` +
+      `*Route / Trip:* ${document.getElementById("vbRoute").value}%0A` +
+      `*Travel Date:* ${document.getElementById("vbDate").value}%0A` +
+      `*Client Name:* ${document.getElementById("vbName").value}%0A` +
+      `*Phone:* ${document.getElementById("vbPhone").value}`;
+
+    window.open(`https://wa.me/919999063307?text=${msg}`, "_blank");
+  });
+
+  // Close Modal
+  function closeModal() {
+    overlay.classList.remove("open");
+    overlay.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+
+  closeBtn.addEventListener("click", closeModal);
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) closeModal();
+  });
+
+  const imageLightbox = document.getElementById("vmImageLightbox");
+  const imageFull = document.getElementById("vmImageFull");
+  function closeImageLightbox() {
+    imageLightbox.classList.remove("open");
+    imageLightbox.setAttribute("aria-hidden", "true");
+  }
+  document.getElementById("vmImageOpen").addEventListener("click", () => {
+    imageFull.src = document.getElementById("vmImage").src;
+    imageFull.alt = document.getElementById("vmImage").alt;
+    imageLightbox.classList.add("open");
+    imageLightbox.setAttribute("aria-hidden", "false");
+  });
+  document.getElementById("vmImageLightboxClose").addEventListener("click", closeImageLightbox);
+  imageLightbox.addEventListener("click", event => {
+    if (event.target === imageLightbox) closeImageLightbox();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeImageLightbox();
+  });
+
+  // Category Tabs
+  document.querySelectorAll("#rfTabs .rf-tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll("#rfTabs .rf-tab").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      renderFleet(tab.dataset.cat);
+    });
+  });
+
+  // Default Date = Tomorrow
+  document.getElementById("vbDate").value = new Date(Date.now() + 86400000).toISOString().split("T")[0];
+
+  renderFleet();
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  const track = document.getElementById("rxReviewTrack");
+  const starBtns = document.querySelectorAll("#rxStarBtns .rx-star");
+  const fbForm = document.getElementById("rxFeedbackForm");
+  const fbToast = document.getElementById("rxFbToast");
+
+  let selectedRating = 5;
+
+  // 1. Interactive Star Rating Picker
+  starBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      selectedRating = parseInt(btn.dataset.val, 10);
+      starBtns.forEach((s) => {
+        s.classList.toggle("active", parseInt(s.dataset.val, 10) <= selectedRating);
+      });
+    });
+  });
+
+  // 3. Feedback Form Submit -> Live Add to Reviews Marquee
+  if (fbForm) {
+    fbForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById("fbName").value.trim();
+      const city = document.getElementById("fbCity").value.trim();
+      const trip = document.getElementById("fbTrip").value;
+      const msg = document.getElementById("fbMessage").value.trim();
+
+      const initials = name
+        .split(" ")
+        .map((w) => w[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2);
+
+      const starsHtml = "★".repeat(selectedRating) + "☆".repeat(5 - selectedRating);
+
+      const newCard = document.createElement("article");
+      newCard.className = "rx-review-card";
+      newCard.innerHTML = `
+        <div class="rx-rev-top">
+          <div class="rx-stars">${starsHtml}</div>
+          <span class="rx-trip-tag">${trip}</span>
+        </div>
+        <p class="rx-rev-text">"${msg}"</p>
+        <div class="rx-rev-author">
+          <div class="rx-avatar">${initials || "RT"}</div>
+          <div>
+            <strong>${name}</strong>
+            <small>${city} • Just Now</small>
+          </div>
+        </div>
+      `;
+
+      // Add the new review to the live marquee
+      if (track) {
+        track.prepend(newCard);
+      }
+
+      fbForm.reset();
+      fbToast.classList.add("show");
+      setTimeout(() => fbToast.classList.remove("show"), 4500);
+    });
+  }
+});

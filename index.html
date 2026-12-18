@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07111f" />
+  <meta name="description" content="Plan your India tour with Royyal Tourist. Explore curated journeys, choose your vehicle and book with our New Delhi travel team." />
+  <title>Royyal Tourist | Tours, Travel & Vehicle Booking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="site-header">
+    <nav class="navbar" aria-label="Main Navigation">
+      
+      <!-- Brand Logo -->
+      <a href="#home" class="logo" aria-label="Royyal Tourist home">
+        <span class="logo-mark" aria-hidden="true">✦</span> ROYYAL<span>TOURIST</span>
+      </a>
+
+      <!-- Navigation Links -->
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#home" class="active">Home</a></li>
+        
+        <li><a href="#fleet">Vehicles</a></li>
+        <li><a href="#destinations">Destinations</a></li>
+        <li><a href="#deals">Deals</a></li>
+        <li><a href="#reviews">Reviews</a></li>
+      </ul>
+
+      <!-- Right Actions -->
+      <div class="nav-actions">
+        <select id="currencySwitcher" class="currency-select" aria-label="Select Currency">
+          <option value="INR">₹ INR</option>
+          <option value="USD">$ USD</option>
+          <option value="EUR">€ EUR</option>
+        </select>
+
+        <a href="#login" class="btn-login">Sign In</a>
+        <a href="#destinations" class="btn-primary">Book Now</a>
+
+        <!-- Mobile Menu Button -->
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+
+    </nav>
+  </header>
+  <!-- ==========================================
+     FLIPKART-STYLE HORIZONTAL VIDEO SLIDER
+     ========================================== -->
+<section class="fk-slider-section" id="home" aria-label="Featured Travel Offers">
+  <div class="fk-slider" id="fkSlider">
+    
+    <!-- Horizontal Sliding Track -->
+    <div class="fk-track" id="fkTrack">
+
+      <!-- Bali destination video -->
+      <div class="fk-slide">
+        <video class="fk-video" muted loop playsinline preload="none" poster="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1200&q=75" data-clip-seconds="14.8">
+          <source data-src="assets/media/bali.mp4" type="video/mp4" />
+        </video>
+        <div class="fk-overlay"></div>
+        <div class="fk-content">
+          <span class="fk-tag">HONEYMOON PICK • INDONESIA</span>
+          <h2>Bali Cliffside Villa</h2>
+          <p>5 Days / 4 Nights • Private Infinity Pool & Spa</p>
+          <div class="fk-price-row">
+            <span class="fk-price">From ₹46,500</span>
+            <a href="#destinations" class="fk-btn">Book Now →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- User supplied video: Jammu & Kashmir -->
+      <div class="fk-slide">
+        <video class="fk-video" muted loop playsinline preload="none" poster="https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=1200&q=75" data-clip-seconds="15">
+          <source data-src="assets/media/kashmir.mp4" type="video/mp4" />
+        </video>
+        <div class="fk-overlay"></div>
+        <div class="fk-content">
+          <span class="fk-tag">HIMALAYAN ESCAPE • JAMMU & KASHMIR</span>
+          <h2>Discover Jammu & Kashmir</h2>
+          <p>Mountain scenery, peaceful valleys and unforgettable journeys.</p>
+          <div class="fk-price-row">
+            <span class="fk-price">Explore Kashmir</span>
+            <a href="#destinations" class="fk-btn">View Tours →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- User supplied video: Jaipur -->
+      <div class="fk-slide">
+        <video class="fk-video" muted loop playsinline preload="none" poster="https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=1200&q=75" data-clip-seconds="15">
+          <source data-src="assets/media/jaipur.mp4" type="video/mp4" />
+        </video>
+        <div class="fk-overlay"></div>
+        <div class="fk-content">
+          <span class="fk-tag">ROYAL RAJASTHAN • JAIPUR</span>
+          <h2>Experience the Pink City</h2>
+          <p>Explore Jaipur’s forts, palaces and vibrant heritage.</p>
+          <div class="fk-price-row">
+            <span class="fk-price">Rajasthan Journeys</span>
+            <a href="#destinations" class="fk-btn">View Tours →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- User supplied video: Dubai -->
+      <div class="fk-slide">
+        <video class="fk-video" muted loop playsinline preload="none" poster="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1200&q=75" data-clip-seconds="15">
+          <source data-src="assets/media/dubai.mp4" type="video/mp4" />
+        </video>
+        <div class="fk-overlay"></div>
+        <div class="fk-content">
+          <span class="fk-tag">CITY LIGHTS • DUBAI</span>
+          <h2>Make Dubai Your Next Escape</h2>
+          <p>See the skyline, desert and energy of the city in one trip.</p>
+          <div class="fk-price-row">
+            <span class="fk-price">Explore Dubai</span>
+            <a href="#destinations" class="fk-btn">View Tours →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- User supplied video: Switzerland -->
+      <div class="fk-slide">
+        <video class="fk-video" muted loop playsinline preload="none" poster="https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1200&q=75" data-clip-seconds="15">
+          <source data-src="assets/media/switzerland.mp4" type="video/mp4" />
+        </video>
+        <div class="fk-overlay"></div>
+        <div class="fk-content">
+          <span class="fk-tag">ALPINE ESCAPE • SWITZERLAND</span>
+          <h2>Discover Switzerland</h2>
+          <p>Scenic alpine views, lakeside towns and cinematic mountain journeys.</p>
+          <div class="fk-price-row">
+            <span class="fk-price">Explore Switzerland</span>
+            <a href="#destinations" class="fk-btn">View Tours →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- User supplied video: Maldives -->
+      <div class="fk-slide">
+        <video class="fk-video" muted loop playsinline preload="none" poster="https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=1200&q=75" data-clip-seconds="15">
+          <source data-src="assets/media/maldives.mp4" type="video/mp4" />
+        </video>
+        <div class="fk-overlay"></div>
+        <div class="fk-content">
+          <span class="fk-tag">ISLAND ESCAPE • MALDIVES</span>
+          <h2>Stay by the Turquoise Sea</h2>
+          <p>Discover overwater villas and the clear lagoons of the Maldives.</p>
+          <div class="fk-price-row">
+            <span class="fk-price">Explore Maldives</span>
+            <a href="#destinations" class="fk-btn">View Tours →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- User supplied brand image banner -->
+      <div class="fk-slide fk-image-slide">
+        <img class="fk-image" src="assets/media/royyal-comfort-tours.jpg" alt="Royyal Comfort Tours — A Trusted Travel Company" loading="lazy" />
+        <div class="fk-overlay"></div>
+        <div class="fk-content">
+          <span class="fk-tag">YOUR TRAVEL PARTNER SINCE 2013</span>
+          <h2>Royyal Comfort Tours</h2>
+          <p>Comfortable journeys across India with a trusted New Delhi travel team.</p>
+          <div class="fk-price-row">
+            <a href="#destinations" class="fk-btn">Plan Your Journey →</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Flipkart-Style Left & Right Edge Arrows -->
+    <button class="fk-arrow prev" id="fkPrev" aria-label="Previous Slide">❮</button>
+    <button class="fk-arrow next" id="fkNext" aria-label="Next Slide">❯</button>
+
+    <!-- Bottom Pill Dots -->
+    <div class="fk-dots" id="fkDots"></div>
+  </div>
+</section>
+<!-- ==========================================
+     ROYYAL TOURIST — VIDEO-STYLE CARD SHOWCASE
+     ========================================== -->
+<section class="rt-showcase" id="destinations">
+  <div class="rt-bg-layer" id="rtBgLayer"></div>
+  <div class="rt-bg-overlay"></div>
+
+  <!-- Top Header + Filter Bar -->
+  <div class="rt-top-bar">
+    <div>
+      <span class="rt-brand-tag">ROYYAL TOURIST • SINCE 2013 • NEW DELHI</span>
+      <h2 id="rtHeroTitle">Choose Your Next Journey</h2>
+    </div>
+
+    <div class="rt-filter-bar" id="rtFilterBar">
+      <button type="button" class="rt-filter-btn active" data-cat="all">All Tours</button>
+      <button type="button" class="rt-filter-btn" data-cat="spiritual">Spiritual</button>
+      <button type="button" class="rt-filter-btn" data-cat="hills">Hills & Nature</button>
+      <button type="button" class="rt-filter-btn" data-cat="heritage">Heritage</button>
+    </div>
+  </div>
+
+  <!-- Horizontal Floating Poster Cards -->
+  <div class="rt-carousel-wrap">
+    <button type="button" class="rt-scroll-btn" id="rtScrollLeft" aria-label="Scroll Left">❮</button>
+    <div class="rt-cards-track" id="rtCardsGrid"></div>
+    <button type="button" class="rt-scroll-btn" id="rtScrollRight" aria-label="Scroll Right">❯</button>
+  </div>
+
+  <!-- Bottom Telemetry HUD & Gold Numbered Pagination -->
+  <div class="rt-bottom-hud">
+    <div class="rt-hud-stats">
+      <div class="rt-hud-item">
+        <small>Duration</small>
+        <strong id="hudDuration">3 Days / 2 Nights</strong>
+      </div>
+      <div class="rt-hud-item">
+        <small>Route Stops</small>
+        <strong id="hudStops">7 Key Stops</strong>
+      </div>
+      <div class="rt-hud-item">
+        <small>Fleet Options</small>
+        <strong>4 to 49 Seater AC</strong>
+      </div>
+    </div>
+
+    <div class="rt-hud-numbers" id="rtHudNumbers"></div>
+  </div>
+</section>
+
+<!-- ==========================================
+     FULL-SCREEN TRIP DETAIL & CUSTOMIZER MODAL
+     ========================================== -->
+<div class="rt-detail-overlay" id="rtDetailOverlay" aria-hidden="true">
+  <div class="rt-detail-container">
+    <!-- Top Sticky Bar -->
+    <div class="rt-detail-topbar">
+      <div>
+        <span class="rt-detail-badge" id="detCategory">ROYYAL TOURIST</span>
+        <h2 id="detTitle">Package Title</h2>
+      </div>
+      <button type="button" class="rt-close-btn" id="rtCloseDetail" aria-label="Close">✕</button>
+    </div>
+
+    <div class="rt-detail-body">
+      <!-- LEFT COLUMN: Video/Photos + Route + Editable Stay -->
+      <div class="rt-detail-left">
+        <div class="rt-media-main" id="detMediaMain"></div>
+        <div class="rt-media-thumbs" id="detMediaThumbs"></div>
+
+        <div class="rt-info-card">
+          <h3>📍 Complete Tour Route</h3>
+          <div class="rt-route-flow" id="detRouteFlow"></div>
+        </div>
+
+        <div class="rt-info-card">
+          <div class="rt-card-head-row">
+            <h3>🗓️ Day-by-Day Stay & Plan <small>(Editable)</small></h3>
+            <button type="button" class="rt-mini-btn" id="addCustomStopBtn">+ Add Stop</button>
+          </div>
+          <div class="rt-itinerary-list" id="detItineraryList"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: Fleet Selection + Customizer + WhatsApp Book -->
+      <div class="rt-detail-right">
+        <div class="rt-info-card">
+          <h3>🚘 Select Your Vehicle (Royyal Fleet)</h3>
+          <p class="rt-subtext">Brand new, well-maintained AC vehicles with experienced drivers.</p>
+          <div class="rt-fleet-grid" id="detFleetGrid"></div>
+        </div>
+
+        <div class="rt-info-card">
+          <h3>✏️ Customize & Book Your Trip</h3>
+          <form id="rtBookingForm" class="rt-booking-form">
+            <div class="rt-form-row">
+              <div class="rt-field">
+                <label for="bkDate">Travel Date</label>
+                <input type="date" id="bkDate" required />
+              </div>
+              <div class="rt-field">
+                <label for="bkDuration">Days / Nights</label>
+                <input type="text" id="bkDuration" required />
+              </div>
+            </div>
+
+            <div class="rt-form-row">
+              <div class="rt-field">
+                <label for="bkPersons">Total Persons</label>
+                <input type="number" id="bkPersons" min="1" max="50" value="4" required />
+              </div>
+              <div class="rt-field">
+                <label for="bkStayType">Stay Option</label>
+                <select id="bkStayType">
+                  <option value="Vehicle Only (Economy)">Vehicle Only (Economy)</option>
+                  <option value="Vehicle + 3-Star Hotels">Vehicle + 3-Star Hotels</option>
+                  <option value="Vehicle + 4/5-Star Luxury Stay">Vehicle + 4/5-Star Luxury Stay</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="rt-field">
+              <label for="bkPickup">Pickup Location</label>
+              <input type="text" id="bkPickup" value="New Delhi (Airport / Railway Station / Home)" required />
+            </div>
+
+            <div class="rt-form-row">
+              <div class="rt-field">
+                <label for="bkName">Your Name</label>
+                <input type="text" id="bkName" placeholder="Enter your full name" required />
+              </div>
+              <div class="rt-field">
+                <label for="bkPhone">Phone / WhatsApp</label>
+                <input type="tel" id="bkPhone" placeholder="+91 98765 43210" required />
+              </div>
+            </div>
+
+            <div class="rt-field">
+              <label for="bkNotes">Special Requests / Route Edits</label>
+              <textarea id="bkNotes" rows="2" placeholder="Any extra stop, hotel preference, or pickup time..."></textarea>
+            </div>
+
+            <div class="rt-live-summary">
+              <div>
+                <small>Selected Vehicle</small>
+                <strong id="sumVehicle">Toyota Innova Crysta (6+1 & 7+1 Seater)</strong>
+              </div>
+              <div style="text-align: right;">
+                <small>24x7 Support</small>
+                <strong>+91-9999063307</strong>
+              </div>
+            </div>
+
+            <div class="rt-submit-actions">
+              <button type="submit" class="rt-whatsapp-btn">💬 Confirm & Book on WhatsApp</button>
+              <button type="button" class="rt-call-btn" onclick="window.location.href='tel:+919990949899'">📞 Call Now</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==========================================
+     ROYYAL TOURIST — ADVANCED FLEET SHOWCASE
+     ========================================== -->
+<section class="rf-section" id="fleet">
+  <div class="rf-header">
+    <div class="rf-header-left">
+      <span class="rf-eyebrow">✦ ROYYAL TOURIST FLEET • BRAND NEW AC VEHICLES</span>
+      <h2>Choose Your <em>Royal</em> Ride</h2>
+      <p>Kisi bhi vehicle par tap karein — seating options, comfort features, luggage capacity dekhein aur direct book karein.</p>
+    </div>
+
+    <!-- Category Filter Tabs -->
+    <div class="rf-tabs" id="rfTabs">
+      <button type="button" class="rf-tab active" data-cat="all">All Fleet (9)</button>
+      <button type="button" class="rf-tab" data-cat="cars">Cars & SUVs</button>
+      <button type="button" class="rf-tab" data-cat="traveller">Urbania & Traveller</button>
+      <button type="button" class="rf-tab" data-cat="bus">Buses & Coaches</button>
+    </div>
+  </div>
+
+  <!-- Vehicle Cards Grid (Rendered by fleet.js) -->
+  <div class="rf-grid" id="rfGrid"></div>
+</section>
+
+<!-- ==========================================
+     INTERACTIVE VEHICLE INSPECTOR MODAL
+     ========================================== -->
+<div class="rf-modal-overlay" id="rfModalOverlay" aria-hidden="true">
+  <div class="rf-modal">
+    <button type="button" class="rf-modal-close" id="rfModalClose" aria-label="Close">✕</button>
+
+    <div class="rf-modal-grid">
+      <!-- Left: Spotlight Image + Quick Specs -->
+      <div class="rf-modal-left">
+        <span class="rf-modal-badge" id="vmCategory">LUXURY MUV</span>
+        <div class="rf-spotlight-box">
+          <button type="button" class="rf-image-open" id="vmImageOpen" aria-label="Open full-size vehicle photo">
+            <img id="vmImage" src="" alt="Vehicle" />
+            <span class="rf-image-zoom-hint">Tap to view full photo</span>
+          </button>
+          <div class="rf-spotlight-glow"></div>
+        </div>
+        <div class="rf-gallery-thumbs" id="vmGalleryThumbs" aria-label="More photos of this vehicle"></div>
+
+        <div class="rf-quick-specs">
+          <div class="rf-spec-pill">
+            <small>AC System</small>
+            <strong id="vmAc">Dual AC</strong>
+          </div>
+          <div class="rf-spec-pill">
+            <small>Luggage</small>
+            <strong id="vmLuggage">4-5 Large Bags</strong>
+          </div>
+          <div class="rf-spec-pill">
+            <small>Driver</small>
+            <strong>Experienced</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Full Info, Seater Selector & Direct Booking -->
+      <div class="rf-modal-right">
+        <h3 id="vmName">Toyota Innova Crysta</h3>
+        <p class="rf-modal-tagline" id="vmTagline">Best-in-class highway comfort for families & hill stations.</p>
+
+        <!-- Clickable Seater Variant Selector -->
+        <div class="rf-block">
+          <label class="rf-label">Select Seater Variant:</label>
+          <div class="rf-variants" id="vmVariants"></div>
+        </div>
+
+        <!-- Features List -->
+        <div class="rf-block">
+          <label class="rf-label">Key Features & Comfort:</label>
+          <ul class="rf-features" id="vmFeatures"></ul>
+        </div>
+
+        <!-- Ideal For Tags -->
+        <div class="rf-block">
+          <label class="rf-label">Ideal For:</label>
+          <div class="rf-ideal-tags" id="vmIdeal"></div>
+        </div>
+
+        <!-- Quick Booking Form -->
+        <form id="rfQuickBookForm" class="rf-book-form">
+          <div class="rf-book-row">
+            <input type="text" id="vbRoute" placeholder="Route (e.g. Delhi to Shimla / Agra)" required />
+            <input type="date" id="vbDate" required />
+          </div>
+          <div class="rf-book-row">
+            <input type="text" id="vbName" placeholder="Your Name" required />
+            <input type="tel" id="vbPhone" placeholder="Phone / WhatsApp" required />
+          </div>
+
+          <div class="rf-modal-actions">
+            <button type="submit" class="rf-btn-wa">💬 Book This Vehicle on WhatsApp</button>
+            <button type="button" class="rf-btn-call" onclick="window.location.href='tel:+919990949899'">📞 Call</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rf-image-lightbox" id="vmImageLightbox" aria-hidden="true" role="dialog" aria-label="Full-size vehicle photo">
+  <button type="button" class="rf-image-lightbox-close" id="vmImageLightboxClose" aria-label="Close full-size photo">✕</button>
+  <img id="vmImageFull" src="" alt="Full-size vehicle photo" />
+</div>
+
+<!-- ==========================================
+     1. CLIENT REVIEWS SECTION (AUTO-MARQUEE)
+     ========================================== -->
+<section class="rx-reviews-section" id="reviews">
+  <div class="rx-container">
+    <div class="rx-head">
+      <span class="rx-eyebrow">✦ VERIFIED TRAVELER STORIES • 4.9★ RATING</span>
+      <h2>What Our <em>Royyal</em> Guests Say</h2>
+      <p>Over 10,000+ happy families, yatris, and corporate groups have traveled safely with us since 2013.</p>
+    </div>
+  </div>
+
+  <!-- Infinite Scrolling Review Marquee -->
+  <div class="rx-marquee">
+    <div class="rx-marquee-track" id="rxReviewTrack">
+      <article class="rx-review-card">
+        <div class="rx-rev-top">
+          <div class="rx-stars">★★★★★</div>
+          <span class="rx-trip-tag">Char Dham Yatra</span>
+        </div>
+        <p class="rx-rev-text">"Booked a 12-seater Force Urbania for our 12-day Char Dham Yatra. Super clean vehicle, smooth mountain driving, and very polite driver."</p>
+        <div class="rx-rev-author">
+          <div class="rx-avatar">RS</div>
+          <div>
+            <strong>Rajesh Sharma</strong>
+            <small>New Delhi • Verified Trip</small>
+          </div>
+        </div>
+      </article>
+
+      <article class="rx-review-card">
+        <div class="rx-rev-top">
+          <div class="rx-stars">★★★★★</div>
+          <span class="rx-trip-tag">Golden Triangle</span>
+        </div>
+        <p class="rx-rev-text">"Took Innova Crysta for Delhi-Mathura-Agra-Jaipur. On-time pickup from airport, transparent economy rates, and zero hidden charges."</p>
+        <div class="rx-rev-author">
+          <div class="rx-avatar">PM</div>
+          <div>
+            <strong>Priya Malhotra</strong>
+            <small>Gurugram • Verified Trip</small>
+          </div>
+        </div>
+      </article>
+
+      <article class="rx-review-card">
+        <div class="rx-rev-top">
+          <div class="rx-stars">★★★★★</div>
+          <span class="rx-trip-tag">Shimla - Manali</span>
+        </div>
+        <p class="rx-rev-text">"Our 17-seater Tempo Traveller was brand new with working AC and music system. Best travel agency in Delhi for hill station tours!"</p>
+        <div class="rx-rev-author">
+          <div class="rx-avatar">AK</div>
+          <div>
+            <strong>Amit Khanna</strong>
+            <small>Noida • Verified Trip</small>
+          </div>
+        </div>
+      </article>
+
+      <article class="rx-review-card">
+        <div class="rx-rev-top">
+          <div class="rx-stars">★★★★★</div>
+          <span class="rx-trip-tag">Vaishno Devi</span>
+        </div>
+        <p class="rx-rev-text">"Booked 27-seater Mini Bus for our joint family Amritsar & Vaishno Devi trip. 24x7 support team stayed in touch throughout the journey."</p>
+        <div class="rx-rev-author">
+          <div class="rx-avatar">SG</div>
+          <div>
+            <strong>Sunita Gupta</strong>
+            <small>Faridabad • Verified Trip</small>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     2. INTERACTIVE FEEDBACK SECTION
+     ========================================== -->
+<section class="rx-feedback-section" id="feedback">
+  <div class="rx-container">
+    <div class="rx-feedback-box">
+      <div class="rx-fb-left">
+        <span class="rx-eyebrow">✦ SHARE YOUR EXPERIENCE</span>
+        <h2>Rate Your Journey With <em>Royyal Tourist</em></h2>
+        <p>Aapka feedback humein aur behtar banata hai. Apna review submit karein — yeh turant humare reviews wall par live dikhega!</p>
+
+        <div class="rx-fb-highlights">
+          <div class="rx-hl-item"><span>🛡️</span> 100% Verified Rides</div>
+          <div class="rx-hl-item"><span>🚘</span> Brand New AC Fleet</div>
+          <div class="rx-hl-item"><span>📞</span> 24x7 Customer Care</div>
+        </div>
+      </div>
+
+      <form class="rx-fb-form" id="rxFeedbackForm">
+        <!-- Interactive Star Rating -->
+        <div class="rx-star-picker">
+          <label>Tap to Rate:</label>
+          <div class="rx-star-btns" id="rxStarBtns">
+            <button type="button" class="rx-star active" data-val="1">★</button>
+            <button type="button" class="rx-star active" data-val="2">★</button>
+            <button type="button" class="rx-star active" data-val="3">★</button>
+            <button type="button" class="rx-star active" data-val="4">★</button>
+            <button type="button" class="rx-star active" data-val="5">★</button>
+          </div>
+        </div>
+
+        <div class="rx-fb-row">
+          <input type="text" id="fbName" placeholder="Your Full Name" required />
+          <input type="text" id="fbCity" placeholder="Your City (e.g. Delhi)" required />
+        </div>
+
+        <select id="fbTrip" required>
+          <option value="Mathura - Vrindavan & Agra">Mathura - Vrindavan & Agra</option>
+          <option value="Golden Triangle (Delhi-Agra-Jaipur)">Golden Triangle (Delhi-Agra-Jaipur)</option>
+          <option value="Char Dham Yatra">Char Dham Yatra</option>
+          <option value="Shimla - Kullu - Manali">Shimla - Kullu - Manali</option>
+          <option value="Amritsar & Vaishno Devi">Amritsar & Vaishno Devi</option>
+          <option value="Corbett & Nainital">Corbett & Nainital</option>
+          <option value="Mussoorie - Kanatal - Rishikesh">Mussoorie - Kanatal - Rishikesh</option>
+        </select>
+
+        <textarea id="fbMessage" rows="3" placeholder="Write your experience about our vehicle, driver & service..." required></textarea>
+
+        <button type="submit" class="rx-fb-submit">Submit Feedback ✦</button>
+        <div class="rx-fb-toast" id="rxFbToast">✓ Thank you! Your review has been added to our guest wall.</div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     3. PREMIUM ANIMATED FOOTER
+     ========================================== -->
+<footer class="rx-footer" id="contact">
+  <div class="rx-footer-glow"></div>
+
+  <div class="rx-container">
+    <div class="rx-footer-grid">
+      <!-- Column 1: Brand & Socials -->
+      <div class="rx-fcol">
+        <a href="#home" class="rx-flogo">✦ ROYYAL <span>TOURIST</span></a>
+        <p class="rx-fsub">(A Unit of Royyal Tours • Since 2013)</p>
+        <p class="rx-fdesc">
+          New Delhi's trusted travel partner offering brand-new AC Taxis, Innova Crysta, Hycross, Force Urbania, Tempo Travellers & Luxury Buses at economy rates.
+        </p>
+
+        <!-- Animated Social Media Icons -->
+        <div class="rx-socials">
+          <a href="https://wa.me/919999063307" target="_blank" class="rx-soc-btn wa" aria-label="WhatsApp" title="WhatsApp">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.98.58 3.82 1.58 5.38L2 22l4.76-1.52A9.96 9.96 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.45 1.34-2 1.42-.52.08-1.18.11-1.9-.12-.44-.14-1-.33-1.72-.64-3.03-1.31-5-4.37-5.15-4.57-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.28-.3.61-.38.81-.38h.58c.19 0 .44-.07.69.53.25.6.86 2.1.94 2.25.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.4-.45.53-.15.15-.31.31-.13.61.18.3.8 1.32 1.72 2.14 1.18 1.05 2.18 1.38 2.48 1.53.3.15.48.13.66-.08.18-.2.76-.88.96-1.19.2-.3.41-.25.68-.15.28.1 1.77.84 2.07.99.3.15.5.23.58.35.08.13.08.73-.17 1.43z"/></svg>
+          </a>
+          <a href="https://t.me/royyaltours" target="_blank" class="rx-soc-btn tg" aria-label="Telegram" title="Telegram">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M21.94 4.18c.24-.97-.36-1.36-1.08-1.09L2.64 10.1c-.94.37-.93.9-.17 1.13l4.66 1.45 10.8-6.81c.51-.31.98-.14.59.2l-8.75 7.9-.33 4.86c.48 0 .7-.22.97-.48l2.33-2.26 4.84 3.57c.89.49 1.53.24 1.75-.82l2.61-14.66z"/></svg>
+          </a>
+          <a href="https://whatsapp.com/channel/0029Va9awLxLo4hiOkGMhO0h" target="_blank" class="rx-soc-btn ch" aria-label="WhatsApp Channel" title="WhatsApp Channel">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-2h2zm0-4h-2V7h2z"/></svg>
+          </a>
+          <a href="#instagram" class="rx-soc-btn ig" aria-label="Instagram" title="Instagram">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm0 2A3.8 3.8 0 0 0 4 7.8v8.4A3.8 3.8 0 0 0 7.8 20h8.4a3.8 3.8 0 0 0 3.8-3.8V7.8A3.8 3.8 0 0 0 16.2 4H7.8zm4.2 3a5 5 0 1 1-5 5 5 5 0 0 1 5-5zm0 2a3 3 0 1 0 3 3 3 3 0 0 0-3-3zm5.25-3.5a1.25 1.25 0 1 1-1.25 1.25 1.25 1.25 0 0 1 1.25-1.25z"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Column 2: Quick Links -->
+      <div class="rx-fcol">
+        <h4>Popular Tours</h4>
+        <ul class="rx-flinks">
+          <li><a href="#destinations">Mathura - Vrindavan & Agra</a></li>
+          <li><a href="#destinations">Golden Triangle (Delhi-Agra-Jaipur)</a></li>
+          <li><a href="#destinations">Char Dham Yatra (12D/11N)</a></li>
+          <li><a href="#destinations">Shimla - Kullu - Manali</a></li>
+          <li><a href="#destinations">Amritsar & Vaishno Devi</a></li>
+        </ul>
+      </div>
+
+      <!-- Column 3: Contact Info -->
+      <div class="rx-fcol">
+        <h4>24x7 Customer Care</h4>
+        <ul class="rx-fcontact">
+          <li>📍 Ankur Enclave, New Delhi, India</li>
+          <li>📞 <a href="tel:+919999063307">+91-9999063307</a> (WhatsApp)</li>
+          <li>📞 <a href="tel:+919990949899">+91-9990949899</a></li>
+          <li>📞 <a href="tel:+919999510729">+91-9999510729</a> (WhatsApp)</li>
+          <li>✉️ <a href="mailto:royyaltourists@gmail.com">royyaltourists@gmail.com</a></li>
+        </ul>
+      </div>
+
+      <!-- Column 4: Animated App Download Badges -->
+      <div class="rx-fcol">
+        <h4>Get Our Travel App</h4>
+        <p class="rx-fdesc" style="margin-bottom: 14px;">Track your ride, view live itineraries & get exclusive app-only discounts.</p>
+        <div class="rx-app-badges">
+          <a href="#app-android" class="rx-app-btn">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M3 20.5v-17c0-.83.94-1.3 1.6-.8l14 8.5c.6.36.6 1.24 0 1.6l-14 8.5c-.66.5-1.6.03-1.6-.8z"/></svg>
+            <div>
+              <small>GET IT ON</small>
+              <strong>Google Play</strong>
+            </div>
+          </a>
+          <a href="#app-ios" class="rx-app-btn">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83zM15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.08-.52 2.72-1.3z"/></svg>
+            <div>
+              <small>DOWNLOAD ON THE</small>
+              <strong>App Store</strong>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="rx-footer-bottom">
+      <span>© 2026 ROYYAL TOURIST (A Unit of Royyal Tours). All Rights Reserved.</span>
+      <span>Made for Safe & Royal Journeys Across India</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ==========================================
+     4. ANYTIME FLOATING WHATSAPP BUTTON
+     ========================================== -->
+<a
+  href="https://wa.me/919999063307?text=Hello%20Royyal%20Tourist!%20I%20want%20to%20inquire%20about%20a%20tour%20or%20vehicle%20booking."
+  target="_blank"
+  class="rx-float-wa"
+  aria-label="Chat on WhatsApp"
+>
+  <span class="rx-wa-pulse"></span>
+  <svg viewBox="0 0 24 24" width="28" height="28" fill="#ffffff">
+    <path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.98.58 3.82 1.58 5.38L2 22l4.76-1.52A9.96 9.96 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.45 1.34-2 1.42-.52.08-1.18.11-1.9-.12-.44-.14-1-.33-1.72-.64-3.03-1.31-5-4.37-5.15-4.57-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.28-.3.61-.38.81-.38h.58c.19 0 .44-.07.69.53.25.6.86 2.1.94 2.25.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.4-.45.53-.15.15-.31.31-.13.61.18.3.8 1.32 1.72 2.14 1.18 1.05 2.18 1.38 2.48 1.53.3.15.48.13.66-.08.18-.2.76-.88.96-1.19.2-.3.41-.25.68-.15.28.1 1.77.84 2.07.99.3.15.5.23.58.35.08.13.08.73-.17 1.43z"/>
+  </svg>
+  <span class="rx-wa-tooltip">Chat with us 24x7</span>
+</a>
+
+
+  <script src="script.js"></script>
+</body>
+</html>
