@@ -245,6 +245,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const royyalFleets = [
     { id: "dzire", name: "Maruti Swift Dzire", seats: "4+1 Seater", img: "assets/vehicles/gallery/dzire-tour-s/dzire-front-blue-banner.jpg" },
     { id: "etios", name: "Toyota Etios", seats: "4+1 Seater", img: "https://images.unsplash.com/photo-1550355291-bbee04a92027?auto=format&fit=crop&w=400&q=80" },
+    { id: "aura", name: "Hyundai Aura", seats: "4+1 Seater", img: "assets/vehicles/gallery/hyundai-aura/front-hills.webp" },
     { id: "ertiga", name: "Maruti Ertiga", seats: "6+1 Seater", img: "assets/vehicles/gallery/ertiga-6plus1/banner.webp" },
     { id: "crysta", name: "Toyota Innova Crysta", seats: "6+1 & 7+1 Seater", img: "assets/vehicles/gallery/innova-crysta-webp/front-hills.webp" },
     { id: "hycross", name: "Toyota Innova Hycross", seats: "6+1 Seater", img: "assets/vehicles/gallery/innova-hycross/front.webp" },
@@ -621,6 +622,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const royyalFleets = [
     { id: "dzire", name: "Maruti Swift Dzire", seats: "4+1 Seater", img: "assets/vehicles/gallery/dzire-tour-s/dzire-front-blue-banner.jpg" },
     { id: "etios", name: "Toyota Etios", seats: "4+1 Seater", img: "https://images.unsplash.com/photo-1550355291-bbee04a92027?auto=format&fit=crop&w=400&q=80" },
+    { id: "aura", name: "Hyundai Aura", seats: "4+1 Seater", img: "assets/vehicles/gallery/hyundai-aura/front-hills.webp" },
     { id: "ertiga", name: "Maruti Ertiga", seats: "6+1 Seater", img: "assets/vehicles/gallery/ertiga-6plus1/banner.webp" },
     { id: "crysta", name: "Toyota Innova Crysta", seats: "6+1 & 7+1 Seater", img: "assets/vehicles/gallery/innova-crysta-webp/front-hills.webp" },
     { id: "hycross", name: "Toyota Innova Hycross", seats: "6+1 Seater", img: "assets/vehicles/gallery/innova-hycross/front.webp" },
@@ -1132,8 +1134,8 @@ document.addEventListener("DOMContentLoaded", () => {
       variants: ["4+1 Seater AC Sedan"],
       ac: "Chilled AC",
       luggage: "2-3 Medium Bags",
-      gallery: ["0034", "0035", "0036", "0037", "0038", "0039", "0040", "0041"].map(n => `assets/vehicles/gallery/IMG-20261205-WA${n}.jpg`),
-      img: "assets/vehicles/gallery/IMG-20261205-WA0034.jpg",
+      gallery: ["front-hills", "side", "rear-hills", "dashboard", "rear-seats"].map(name => `assets/vehicles/gallery/hyundai-aura/${name}.webp`),
+      img: "assets/vehicles/gallery/hyundai-aura/front-hills.webp",
       tagline: "Comfortable compact sedan for local rides and outstation travel.",
       features: ["Air Conditioning", "Comfortable Seating", "Experienced Chauffeur", "Clean Interiors"],
       idealFor: ["Delhi Local", "Airport Transfer", "Agra Same Day", "Small Families"]
