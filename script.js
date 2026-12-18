@@ -249,7 +249,7 @@ document.addEventListener("DOMContentLoaded", () => {
     { id: "crysta", name: "Toyota Innova Crysta", seats: "6+1 & 7+1 Seater", img: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=400&q=80" },
     { id: "hycross", name: "Toyota Innova Hycross", seats: "6+1 Seater", img: "assets/vehicles/gallery/innova-hycross/front.webp" },
     { id: "urbania", name: "Force Urbania", seats: "10+1 / 12+1 / 16+1 / 17 Seater", img: "https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&w=400&q=80" },
-    { id: "traveller", name: "Tempo Traveller", seats: "10 / 12 / 15 / 16 / 17 / 20 Seater", img: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=400&q=80" },
+    { id: "traveller", name: "Tempo Traveller", seats: "10 / 12 / 15 / 16 / 17 / 20 Seater", img: "assets/vehicles/gallery/tempo-traveller/front-hills.webp" },
     { id: "minibus", name: "AC Mini Bus", seats: "18 / 21 / 22 / 27 Seater", img: "https://images.unsplash.com/photo-1557223562-6c77ef16210f?auto=format&fit=crop&w=400&q=80" },
     { id: "coach", name: "Luxury Coach / Bus", seats: "35 / 41 / 45 / 49 Seater", img: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=400&q=80" }
   ];
@@ -624,7 +624,7 @@ document.addEventListener("DOMContentLoaded", () => {
     { id: "crysta", name: "Toyota Innova Crysta", seats: "6+1 & 7+1 Seater", img: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=400&q=80" },
     { id: "hycross", name: "Toyota Innova Hycross", seats: "6+1 Seater", img: "assets/vehicles/gallery/innova-hycross/front.webp" },
     { id: "urbania", name: "Force Urbania", seats: "10+1 / 12+1 / 16+1 / 17 Seater", img: "https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&w=400&q=80" },
-    { id: "traveller", name: "Tempo Traveller", seats: "10 / 12 / 15 / 16 / 17 / 20 Seater", img: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=400&q=80" },
+    { id: "traveller", name: "Tempo Traveller", seats: "10 / 12 / 15 / 16 / 17 / 20 Seater", img: "assets/vehicles/gallery/tempo-traveller/front-hills.webp" },
     { id: "minibus", name: "AC Mini Bus", seats: "18 / 21 / 22 / 27 Seater", img: "https://images.unsplash.com/photo-1557223562-6c77ef16210f?auto=format&fit=crop&w=400&q=80" },
     { id: "coach", name: "Luxury Coach / Bus", seats: "35 / 41 / 45 / 49 Seater", img: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=400&q=80" }
   ];
@@ -1231,8 +1231,15 @@ document.addEventListener("DOMContentLoaded", () => {
       variants: ["10 Seater", "12 Seater", "15 Seater", "16 Seater", "17 Seater", "20 Seater"],
       ac: "Heavy-Duty AC",
       luggage: "Huge Roof + Rear Space",
-      gallery: ["0019", "0020", "0021", "0022", "0023", "0024", "0025", "0026", "0029", "0030", "0031", "0032", "0033", "0042", "0043", "0044", "0045", "0046", "0047", "0048", "0049"].map(n => `assets/vehicles/gallery/IMG-20261205-WA${n}.jpg`).concat(["assets/vehicles/gallery/IMG-20260209-WA0019.jpg", "assets/vehicles/gallery/IMG-20260130-WA0031.jpg", "assets/vehicles/gallery/IMG-20260130-WA0033.jpg"]),
-      img: "assets/vehicles/gallery/IMG-20261205-WA0019.jpg",
+      gallery: [
+        "assets/vehicles/gallery/tempo-traveller/front-hills.webp",
+        "assets/vehicles/gallery/tempo-traveller/front-hotel.webp",
+        "assets/vehicles/gallery/tempo-traveller/front-alt.webp",
+        "assets/vehicles/gallery/tempo-traveller/interior-blue.webp",
+        "assets/vehicles/gallery/tempo-traveller/interior-brown.webp",
+        "assets/vehicles/gallery/tempo-traveller/interior-beige.webp"
+      ],
+      img: "assets/vehicles/gallery/tempo-traveller/front-hills.webp",
       tagline: "Most popular group vehicle for joint families, friends & yatras.",
       features: ["Pushback Seats", "LED TV & Music System", "Ample Luggage Space", "Ice Box & First Aid"],
       idealFor: ["Vaishno Devi & Amritsar", "Char Dham Yatra", "Friends Road Trips", "Pilgrimage Tours"]
