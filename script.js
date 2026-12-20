@@ -1034,8 +1034,10 @@ document.addEventListener("DOMContentLoaded", () => {
     filteredPackages = filter === "all" ? packagesData : packagesData.filter(p => p.category === filter);
 
     cardsGrid.innerHTML = filteredPackages.map((pkg, idx) => `
-      <article class="rt-poster-card ${idx === 0 ? "active-card" : ""}" data-id="${pkg.id}" data-idx="${idx}">
-        <img src="${pkg.cover}" alt="${pkg.title}" loading="lazy" />
+      <article class="rt-poster-card ${idx === 0 ? "active-card" : ""} ${pkg.id === "corporate-tours" ? "corporate-poster" : ""}" data-id="${pkg.id}" data-idx="${idx}">
+        ${pkg.id === "corporate-tours" && pkg.photos.length > 1
+          ? pkg.photos.map((photo, photoIdx) => `<img class="rt-corporate-slide" src="${photo}" alt="Corporate tour photo ${photoIdx + 1}" loading="lazy" style="--slide-index:${photoIdx}" />`).join("")
+          : `<img src="${pkg.cover}" alt="${pkg.title}" loading="lazy" />`}
         <div class="rt-poster-shade"></div>
         <div class="rt-poster-circle">${pkg.icon}</div>
         <span class="rt-poster-days">${pkg.duration}</span>
