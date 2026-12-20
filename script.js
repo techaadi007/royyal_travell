@@ -13,8 +13,8 @@ const additionalTourPackages = [
   {
     id: "corporate-tours", icon: "💼", category: "corporate",
     title: "Corporate Tours", duration: "Customizable Tour",
-    cover: "assets/corporate-banners/north-india.jpg",
-    photos: ["assets/corporate-banners/north-india.jpg"],
+    cover: "assets/tour-banners/corporate-tours.jpg",
+    photos: ["assets/tour-banners/corporate-tours.jpg"],
     highlights: "Choose from North India destinations for your corporate group",
     route: ["North India"],
     itinerary: ["Choose destinations and confirm group travel requirements", "Arrange sightseeing, transport and stay for the group", "Plan the return journey"]
@@ -23,8 +23,8 @@ const additionalTourPackages = [
     id: "honeymoon-shimla-manali", icon: "💞", category: "hills",
     title: "Honeymoon Special Shimla Manali Tour",
     duration: "6 Days / 5 Nights",
-    cover: "assets/destinations/shimla-manali.jpg",
-    photos: ["assets/destinations/shimla-manali.jpg"],
+    cover: "assets/tour-banners/honeymoon-shimla-manali.jpg",
+    photos: ["assets/tour-banners/honeymoon-shimla-manali.jpg"],
     highlights: "Romantic hill stays • Shimla • Kullu • Manali • Solang Valley",
     highlightList: ["Chandigarh Rock Garden", "Mall Road Stroll", "Shimla Church", "Scandal Point", "The Ridge, Shimla", "Pandoh Dam", "Scenic Kullu Valley", "Kullu Shawl Factory", "Manali Hill Station", "Rohtang Road Snow Point", "Hidimba Mandir", "Tibetan Buddhist Monastery", "Shopping in Manali", "Bonfire & Folk Dance", "Atal Tunnel Drive", "Solang Valley", "Ropeway Ride"],
     highlightNote: "Sightseeing depends on weather, local permissions and availability. Snow points and activities are seasonal.",
@@ -339,11 +339,10 @@ document.addEventListener("DOMContentLoaded", () => {
       title: "Mathura - Vrindavan - Gokul - Barsana & Agra",
       category: "spiritual",
       duration: "3 Days / 2 Nights",
-      cover: "https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=900&q=80",
+      cover: "assets/tour-banners/mathura-tour.jpg",
       video: "https://assets.mixkit.co/videos/preview/mixkit-taj-mahal-in-india-43020-large.mp4",
       photos: [
-        "https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=900&q=80",
-        "https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=900&q=80"
+        "assets/tour-banners/mathura-tour.jpg"
       ],
       route: ["New Delhi", "Mathura", "Vrindavan", "Gokul", "Barsana", "Agra", "New Delhi"],
       itinerary: [
@@ -773,11 +772,11 @@ document.addEventListener("DOMContentLoaded", () => {
       id: "mathura-agra", icon: "🛕", category: "spiritual",
       title: "Mathura, Vrindavan & Agra",
       duration: "3 Days / 2 Nights",
-      cover: "https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=1400&q=80",
+      cover: "assets/tour-banners/mathura-tour.jpg",
       video: "https://assets.mixkit.co/videos/preview/mixkit-taj-mahal-in-india-43020-large.mp4",
       photos: [
-        "https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=900&q=80",
-        "https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=900&q=80"
+        "assets/tour-banners/mathura-tour.jpg",
+        "assets/tour-banners/mathura-tour.jpg"
       ],
       highlights: "Krishna Janmabhoomi • Gokul • Barsana • Taj Mahal",
       route: ["Delhi", "Mathura", "Vrindavan", "Gokul", "Barsana", "Agra", "Delhi"],
@@ -931,9 +930,9 @@ document.addEventListener("DOMContentLoaded", () => {
       id: "rajasthan-grand-tour", icon: "🏰", category: "heritage",
       title: "Rajasthan Heritage Tour",
       duration: "Customizable Tour",
-      cover: "https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=1400&q=80",
+      cover: "assets/tour-banners/rajasthan-heritage.jpg",
       video: "https://assets.mixkit.co/videos/preview/mixkit-aerial-view-of-a-palace-in-india-43018-large.mp4",
-      photos: ["https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=900&q=80"],
+      photos: ["assets/tour-banners/rajasthan-heritage.jpg"],
       highlights: "Best season: Oct–Mar • Royal forts • Desert safaris • Local culture",
       route: ["Delhi", "Jaipur", "Jodhpur", "Jaisalmer", "Bikaner", "Udaipur", "Pushkar", "Mount Abu", "Delhi"],
       itinerary: [
@@ -968,9 +967,9 @@ document.addEventListener("DOMContentLoaded", () => {
       id: "hemkund-sahib-yatra", icon: "🕊️", category: "spiritual",
       title: "Hemkund Sahib Yatra",
       duration: "Customizable Tour",
-      cover: "https://images.unsplash.com/photo-1612438214708-f428a707dd4e?auto=format&fit=crop&w=1400&q=80",
+      cover: "assets/tour-banners/hemkund-sahib.jpg",
       video: "https://assets.mixkit.co/videos/preview/mixkit-snowy-mountains-under-a-blue-sky-42882-large.mp4",
-      photos: ["https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=900&q=80"],
+      photos: ["assets/tour-banners/hemkund-sahib.jpg"],
       highlights: "Haridwar • Rishikesh • Govindghat • Ghangaria • Hemkund Sahib",
       route: ["Delhi", "Haridwar", "Rishikesh", "Govindghat", "Ghangaria", "Hemkund Sahib", "Delhi"],
       itinerary: [
@@ -985,9 +984,9 @@ document.addEventListener("DOMContentLoaded", () => {
       id: "ayodhya-kashi-pilgrimage", icon: "🛕", category: "spiritual",
       title: "Ayodhya, Kashi & Gaya Pilgrimage",
       duration: "Customizable Tour",
-      cover: "https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=1400&q=80",
+      cover: "assets/tour-banners/ayodhya-tour.jpg",
       video: "https://assets.mixkit.co/videos/preview/mixkit-taj-mahal-in-india-43020-large.mp4",
-      photos: ["https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=900&q=80"],
+      photos: ["assets/tour-banners/ayodhya-tour.jpg"],
       highlights: "Ayodhya • Naimisharanya • Prayagraj • Kashi • Gaya • Bodhgaya",
       route: ["Delhi", "Ayodhya", "Naimisharanya", "Prayagraj", "Kashi", "Gaya", "Bodhgaya", "Delhi"],
       itinerary: [
