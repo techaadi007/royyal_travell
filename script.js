@@ -82,7 +82,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const header = document.querySelector(".site-header");
   const menuToggle = document.getElementById("menuToggle");
   const navLinks = document.getElementById("navLinks");
-  const currencySwitcher = document.getElementById("currencySwitcher");
 
   // 1. Scroll-Shrink Glassmorphism Effect
   window.addEventListener("scroll", () => {
@@ -126,14 +125,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // 6. Currency Switcher Event
-  if (currencySwitcher) {
-    currencySwitcher.addEventListener("change", (e) => {
-      const selectedCurrency = e.target.value;
-      // Broadcast currency change to other sections (Hero, Cards, Modal)
-      window.dispatchEvent(new CustomEvent("currencyChange", { detail: selectedCurrency }));
-    });
-  }
 });
 
 document.addEventListener("DOMContentLoaded", () => {

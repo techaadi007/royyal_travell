@@ -122,28 +122,56 @@ body {
   gap: 14px;
 }
 
-.currency-select {
+.nav-socials {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.nav-social {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: #f8fafc;
   background: var(--glass);
-  color: var(--text);
   border: 1px solid var(--glass-border);
-  padding: 8px 14px;
-  border-radius: 99px;
-  font-family: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  outline: none;
-  transition: border-color 0.25s ease;
+  border-radius: 50%;
+  animation: navSocialFloat 2.8s ease-in-out infinite;
+  transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
 }
 
-.currency-select:hover,
-.currency-select:focus {
-  border-color: var(--accent);
+.nav-social:nth-child(2) { animation-delay: 0.25s; }
+.nav-social:nth-child(3) { animation-delay: 0.5s; }
+
+.nav-social svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
 }
 
-.currency-select option {
-  background: var(--surface);
-  color: var(--text);
+.nav-social.youtube:hover {
+  background: #ff0033;
+  box-shadow: 0 0 18px rgba(255, 0, 51, 0.45);
+}
+
+.nav-social.instagram:hover {
+  background: linear-gradient(135deg, #f9ce34, #ee2a7b, #6228d7);
+  box-shadow: 0 0 18px rgba(238, 42, 123, 0.45);
+}
+
+.nav-social.facebook:hover {
+  background: #1877f2;
+  box-shadow: 0 0 18px rgba(24, 119, 242, 0.45);
+}
+
+.nav-social:hover {
+  transform: translateY(-3px) scale(1.1);
+}
+
+@keyframes navSocialFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
 }
 
 .btn-login {
@@ -269,11 +297,6 @@ body {
 }
 
 @media (max-width: 480px) {
-  .currency-select {
-    padding: 6px 10px;
-    font-size: 0.78rem;
-  }
-
   .btn-primary {
     padding: 8px 14px;
     font-size: 0.8rem;
@@ -2713,12 +2736,21 @@ textarea {
   }
 
   .nav-actions {
-    gap: 7px;
+    gap: 5px;
   }
 
-  .currency-select {
-    padding: 6px 8px;
-    font-size: 0.74rem;
+  .nav-socials {
+    gap: 4px;
+  }
+
+  .nav-social {
+    width: 27px;
+    height: 27px;
+  }
+
+  .nav-social svg {
+    width: 13px;
+    height: 13px;
   }
 
   .btn-primary {
@@ -2940,10 +2972,6 @@ textarea {
 }
 
 @media (max-width: 380px) {
-  .currency-select {
-    display: none;
-  }
-
   .logo {
     font-size: 0.96rem;
     letter-spacing: 0.5px;
@@ -3163,7 +3191,6 @@ body {
   box-shadow: 0 12px 26px rgba(215, 173, 97, 0.25);
 }
 
-.currency-select,
 .menu-toggle {
   background-color: rgba(255, 255, 255, 0.055);
 }
