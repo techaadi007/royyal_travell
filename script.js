@@ -13,8 +13,13 @@ const additionalTourPackages = [
   {
     id: "corporate-tours", icon: "💼", category: "corporate",
     title: "Corporate Tours", duration: "Customizable Tour",
-    cover: "assets/tour-banners/corporate-tours.jpg",
-    photos: ["assets/tour-banners/corporate-tours.jpg"],
+    cover: "assets/tour-banners/corporate-udaipur.webp",
+    photos: [
+      "assets/tour-banners/corporate-udaipur.webp",
+      "assets/tour-banners/corporate-himalaya.webp",
+      "assets/tour-banners/corporate-agra.webp",
+      "assets/tour-banners/corporate-jaipur.webp",
+    ],
     highlights: "Choose from North India destinations for your corporate group",
     route: ["North India"],
     itinerary: ["Choose destinations and confirm group travel requirements", "Arrange sightseeing, transport and stay for the group", "Plan the return journey"]
@@ -534,7 +539,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ...basePackage,
         title: `${chosen} Corporate Tour`,
         cover,
-        photos: [cover],
+        photos: [cover, ...basePackage.photos.filter((photo) => photo !== cover)],
         route: [chosen],
         itinerary: [
           `Arrange group pickup and travel to ${chosen}`,
@@ -1095,7 +1100,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ...basePackage,
         title: `${chosen} Corporate Tour`,
         cover,
-        photos: [cover],
+        photos: [cover, ...basePackage.photos.filter((photo) => photo !== cover)],
         route: [chosen],
         itinerary: [
           `Arrange group pickup and travel to ${chosen}`,
