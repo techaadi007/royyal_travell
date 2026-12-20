@@ -321,7 +321,7 @@ document.addEventListener("DOMContentLoaded", () => {
     { id: "dzire", name: "Maruti Swift Dzire", seats: "4+1 Seater", img: "assets/vehicles/gallery/dzire-tour-s/dzire-front-blue-banner.jpg" },
     { id: "etios", name: "Toyota Etios", seats: "4+1 Seater", img: "assets/vehicles/gallery/toyota-etios/front-hills.webp" },
     { id: "aura", name: "Hyundai Aura", seats: "4+1 Seater", img: "assets/vehicles/gallery/hyundai-aura/front-hills.webp" },
-    { id: "ertiga", name: "Maruti Ertiga", seats: "6+1 Seater", img: "assets/vehicles/gallery/ertiga-6plus1/banner.webp" },
+    { id: "ertiga", name: "Maruti Ertiga", seats: "6+1 Seater", img: "assets/vehicles/gallery/ertiga-6plus1-new/front.webp" },
     { id: "crysta", name: "Toyota Innova Crysta", seats: "6+1 & 7+1 Seater", img: "assets/vehicles/gallery/innova-crysta-webp/front-hills.webp" },
     { id: "hycross", name: "Toyota Innova Hycross", seats: "6+1 Seater", img: "assets/vehicles/gallery/innova-hycross/front.webp" },
     { id: "urbania", name: "Force Urbania", seats: "10+1 / 12+1 / 16+1 Seater", img: "assets/vehicles/gallery/force-urbania/front-hills.webp" },
@@ -756,7 +756,7 @@ document.addEventListener("DOMContentLoaded", () => {
     { id: "dzire", name: "Maruti Swift Dzire", seats: "4+1 Seater", img: "assets/vehicles/gallery/dzire-tour-s/dzire-front-blue-banner.jpg" },
     { id: "etios", name: "Toyota Etios", seats: "4+1 Seater", img: "assets/vehicles/gallery/toyota-etios/front-hills.webp" },
     { id: "aura", name: "Hyundai Aura", seats: "4+1 Seater", img: "assets/vehicles/gallery/hyundai-aura/front-hills.webp" },
-    { id: "ertiga", name: "Maruti Ertiga", seats: "6+1 Seater", img: "assets/vehicles/gallery/ertiga-6plus1/banner.webp" },
+    { id: "ertiga", name: "Maruti Ertiga", seats: "6+1 Seater", img: "assets/vehicles/gallery/ertiga-6plus1-new/front.webp" },
     { id: "crysta", name: "Toyota Innova Crysta", seats: "6+1 & 7+1 Seater", img: "assets/vehicles/gallery/innova-crysta-webp/front-hills.webp" },
     { id: "hycross", name: "Toyota Innova Hycross", seats: "6+1 Seater", img: "assets/vehicles/gallery/innova-hycross/front.webp" },
     { id: "urbania", name: "Force Urbania", seats: "10+1 / 12+1 / 16+1 Seater", img: "assets/vehicles/gallery/force-urbania/front-hills.webp" },
@@ -1342,13 +1342,12 @@ document.addEventListener("DOMContentLoaded", () => {
       ac: "Dual Row AC",
       luggage: "3-4 Bags + Carrier",
       gallery: [
-        "assets/vehicles/gallery/ertiga-6plus1/banner.webp",
-        "assets/vehicles/gallery/ertiga-6plus1/ertiga-front.jpg",
-        "assets/vehicles/gallery/ertiga-6plus1/ertiga-side.jpg",
-        "assets/vehicles/gallery/ertiga-6plus1/ertiga-rear.jpg",
-        "assets/vehicles/gallery/ertiga-6plus1/ertiga-interior.jpg"
+        "assets/vehicles/gallery/ertiga-6plus1-new/front.webp",
+        "assets/vehicles/gallery/ertiga-6plus1-new/rear.webp",
+        "assets/vehicles/gallery/ertiga-6plus1-new/dashboard.jpg",
+        "assets/vehicles/gallery/ertiga-6plus1-new/rear-seats.jpg"
       ],
-      img: "assets/vehicles/gallery/ertiga-6plus1/banner.webp",
+      img: "assets/vehicles/gallery/ertiga-6plus1-new/front.webp",
       tagline: "Budget-friendly 7-seater family MUV with roof luggage carrier.",
       features: ["Roof Luggage Carrier", "Dual AC Vents", "Comfortable 3 Rows", "Economy Rates"],
       idealFor: ["Family Trips", "Nainital & Corbett", "Haridwar-Rishikesh", "Weekend Getaways"]
