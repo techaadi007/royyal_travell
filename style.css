@@ -3646,3 +3646,226 @@ body {
     padding: 20px;
   }
 }
+
+/* Small-screen layout: keep the header usable and prevent page-wide clipping. */
+@media (max-width: 600px) {
+  html,
+  body {
+    width: 100%;
+    min-width: 320px;
+    overflow-x: clip;
+  }
+
+  .navbar,
+  .site-header.scrolled .navbar {
+    width: 100%;
+    min-width: 0;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .logo {
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 4px;
+    overflow: hidden;
+    font-size: clamp(0.78rem, 3.5vw, 1rem);
+    letter-spacing: 0.25px;
+  }
+
+  .nav-actions {
+    flex: 0 0 auto;
+    gap: 8px;
+  }
+
+  .nav-socials {
+    display: none;
+  }
+
+  .nav-actions .btn-primary {
+    padding: 8px 11px;
+    font-size: 0.74rem;
+  }
+
+  .menu-toggle {
+    flex: 0 0 38px;
+  }
+
+  .nav-links {
+    top: 72px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+  }
+
+  .fk-slider-section {
+    width: 100%;
+    margin-top: 72px;
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .fk-slider {
+    width: 100%;
+    height: clamp(320px, 92vw, 380px);
+    border-radius: 16px;
+  }
+
+  .fk-content {
+    max-width: 100%;
+    padding: 20px 36px;
+  }
+
+  .fk-content h2 {
+    font-size: clamp(1.65rem, 7.5vw, 2.2rem);
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+  }
+
+  .fk-content p {
+    max-width: 100%;
+    font-size: 0.78rem;
+  }
+
+  .fk-price-row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .rt-showcase,
+  .rf-section,
+  .rx-reviews-section,
+  .rx-feedback-section,
+  .rx-footer {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .rt-showcase {
+    padding: 38px 14px 30px;
+  }
+
+  .rt-brand-tag {
+    max-width: 100%;
+    font-size: 0.67rem;
+    letter-spacing: 1px;
+    overflow-wrap: anywhere;
+  }
+
+  .rt-top-bar h2,
+  .rf-header h2,
+  .rx-head h2,
+  .rx-fb-left h2 {
+    font-size: clamp(1.6rem, 7vw, 2.2rem);
+    overflow-wrap: anywhere;
+  }
+
+  .rt-filter-bar {
+    max-width: 100%;
+    scrollbar-width: none;
+  }
+
+  .rt-filter-bar::-webkit-scrollbar,
+  .rt-cards-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rt-cards-track {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    scrollbar-width: none;
+  }
+
+  .rt-poster-card {
+    flex: 0 0 min(84vw, 310px);
+    min-width: min(84vw, 310px);
+    max-width: min(84vw, 310px);
+    height: clamp(320px, 100vw, 370px);
+  }
+
+  .rt-bottom-hud,
+  .rt-hud-stats {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .rf-section {
+    padding: 48px 14px;
+  }
+
+  .rf-header,
+  .rx-head,
+  .rx-feedback-box,
+  .rx-footer-grid {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .rf-grid {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .rf-card,
+  .rt-fleet-card,
+  .rx-review-card {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .rx-feedback-box {
+    padding: 20px 16px;
+    gap: 22px;
+  }
+
+  .rx-footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rx-footer-bottom {
+    gap: 10px;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 380px) {
+  .navbar,
+  .site-header.scrolled .navbar {
+    padding-right: 9px;
+    padding-left: 9px;
+    gap: 5px;
+  }
+
+  .logo {
+    font-size: 0.74rem;
+    letter-spacing: 0;
+  }
+
+  .nav-actions {
+    gap: 5px;
+  }
+
+  .nav-actions .btn-primary {
+    padding: 7px 8px;
+    font-size: 0.68rem;
+  }
+
+  .fk-content {
+    padding-right: 32px;
+    padding-left: 32px;
+  }
+
+  .rt-showcase {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .rt-poster-card {
+    flex-basis: 86vw;
+    min-width: 86vw;
+    max-width: 86vw;
+  }
+}
