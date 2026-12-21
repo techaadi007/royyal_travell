@@ -697,25 +697,29 @@ document.addEventListener("DOMContentLoaded", () => {
     const customDays = Array.from(document.querySelectorAll("#detItineraryList .rt-day-input"))
       .map((inp, i) => `Day ${i + 1}: ${inp.value.trim()}`)
       .filter(Boolean)
-      .join("%0A");
+      .join("\n");
 
     const msg =
-      `*New Customized Trip Inquiry — ROYYAL TOURIST*%0A` +
-      `--------------------------------%0A` +
-      `*Package:* ${activePackage.title}%0A` +
-      `*Duration:* ${document.getElementById("bkDuration").value}%0A` +
-      `*Travel Date:* ${document.getElementById("bkDate").value}%0A` +
-      `*Passengers:* ${document.getElementById("bkPersons").value}%0A` +
-      `*Vehicle Selected:* ${selectedFleet.name} (${selectedFleet.seats})%0A` +
-      `*Stay Preference:* ${document.getElementById("bkStayType").value}%0A` +
-      `*Pickup:* ${document.getElementById("bkPickup").value}%0A` +
-      `*Client Name:* ${document.getElementById("bkName").value}%0A` +
-      `*Phone:* ${document.getElementById("bkPhone").value}%0A` +
-      `*Notes:* ${document.getElementById("bkNotes").value || "None"}%0A%0A` +
-      `*Customized Plan:*%0A${customDays}`;
+      `*NEW TOUR BOOKING REQUEST*\n` +
+      `*Royyal Tourist | Travel Desk*\n\n` +
+      `Hello, I would like to enquire about booking this tour. Please confirm availability and share the final quotation.\n\n` +
+      `*TOUR DETAILS*\n` +
+      `• Package: ${activePackage.title}\n` +
+      `• Duration: ${document.getElementById("bkDuration").value}\n` +
+      `• Travel date: ${document.getElementById("bkDate").value}\n` +
+      `• Travellers: ${document.getElementById("bkPersons").value}\n` +
+      `• Vehicle: ${selectedFleet.name} (${selectedFleet.seats})\n` +
+      `• Stay preference: ${document.getElementById("bkStayType").value}\n` +
+      `• Pickup location: ${document.getElementById("bkPickup").value}\n\n` +
+      `*CUSTOMER DETAILS*\n` +
+      `• Name: ${document.getElementById("bkName").value}\n` +
+      `• Contact number: ${document.getElementById("bkPhone").value}\n` +
+      `• Additional requests: ${document.getElementById("bkNotes").value.trim() || "None"}\n\n` +
+      `*PREFERRED ITINERARY*\n${customDays || "No day-wise plan provided"}\n\n` +
+      `Thank you. Please contact me to discuss the booking.`;
 
     // Opens WhatsApp directly to Royyal Tourist (9999063307)
-    window.open(`https://wa.me/919999063307?text=${msg}`, "_blank");
+    window.open(`https://wa.me/919999063307?text=${encodeURIComponent(msg)}`, "_blank");
   });
 
   // Close Detail Overlay
@@ -1233,24 +1237,28 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("rtBookingForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const customDays = Array.from(document.querySelectorAll("#detItineraryList .rt-day-input"))
-      .map((inp, i) => `Day ${i + 1}: ${inp.value.trim()}`).filter(Boolean).join("%0A");
+      .map((inp, i) => `Day ${i + 1}: ${inp.value.trim()}`).filter(Boolean).join("\n");
 
     const msg =
-      `*New Customized Trip Inquiry — ROYYAL TOURIST*%0A` +
-      `--------------------------------%0A` +
-      `*Package:* ${activePackage.title}%0A` +
-      `*Duration:* ${document.getElementById("bkDuration").value}%0A` +
-      `*Travel Date:* ${document.getElementById("bkDate").value}%0A` +
-      `*Passengers:* ${document.getElementById("bkPersons").value}%0A` +
-      `*Vehicle:* ${selectedFleet.name} (${selectedFleet.seats})%0A` +
-      `*Stay:* ${document.getElementById("bkStayType").value}%0A` +
-      `*Pickup:* ${document.getElementById("bkPickup").value}%0A` +
-      `*Client:* ${document.getElementById("bkName").value}%0A` +
-      `*Phone:* ${document.getElementById("bkPhone").value}%0A` +
-      `*Notes:* ${document.getElementById("bkNotes").value || "None"}%0A%0A` +
-      `*Customized Plan:*%0A${customDays}`;
+      `*NEW TOUR BOOKING REQUEST*\n` +
+      `*Royyal Tourist | Travel Desk*\n\n` +
+      `Hello, I would like to enquire about booking this tour. Please confirm availability and share the final quotation.\n\n` +
+      `*TOUR DETAILS*\n` +
+      `• Package: ${activePackage.title}\n` +
+      `• Duration: ${document.getElementById("bkDuration").value}\n` +
+      `• Travel date: ${document.getElementById("bkDate").value}\n` +
+      `• Travellers: ${document.getElementById("bkPersons").value}\n` +
+      `• Vehicle: ${selectedFleet.name} (${selectedFleet.seats})\n` +
+      `• Stay preference: ${document.getElementById("bkStayType").value}\n` +
+      `• Pickup location: ${document.getElementById("bkPickup").value}\n\n` +
+      `*CUSTOMER DETAILS*\n` +
+      `• Name: ${document.getElementById("bkName").value}\n` +
+      `• Contact number: ${document.getElementById("bkPhone").value}\n` +
+      `• Additional requests: ${document.getElementById("bkNotes").value.trim() || "None"}\n\n` +
+      `*PREFERRED ITINERARY*\n${customDays || "No day-wise plan provided"}\n\n` +
+      `Thank you. Please contact me to discuss the booking.`;
 
-    window.open(`https://wa.me/919999063307?text=${msg}`, "_blank");
+    window.open(`https://wa.me/919999063307?text=${encodeURIComponent(msg)}`, "_blank");
   });
 
   function closeDetail() {
@@ -1600,17 +1608,21 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("rfQuickBookForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const msg =
-      `*Vehicle Booking Inquiry — ROYYAL TOURIST*%0A` +
-      `--------------------------------%0A` +
-      `*Vehicle:* ${activeVehicle.name}%0A` +
-      `*Seater Option:* ${selectedVariant}%0A` +
-      (selectedColor ? `*Color:* ${selectedColor}%0A` : "") +
-      `*Route / Trip:* ${document.getElementById("vbRoute").value}%0A` +
-      `*Travel Date:* ${document.getElementById("vbDate").value}%0A` +
-      `*Client Name:* ${document.getElementById("vbName").value}%0A` +
-      `*Phone:* ${document.getElementById("vbPhone").value}`;
+      `*NEW VEHICLE BOOKING REQUEST*\n` +
+      `*Royyal Tourist | Travel Desk*\n\n` +
+      `Hello, I would like to enquire about booking a vehicle. Please confirm availability and share the final fare.\n\n` +
+      `*TRIP DETAILS*\n` +
+      `• Vehicle: ${activeVehicle.name}\n` +
+      `• Seating option: ${selectedVariant}\n` +
+      (selectedColor ? `• Preferred colour: ${selectedColor}\n` : "") +
+      `• Route / destination: ${document.getElementById("vbRoute").value}\n` +
+      `• Travel date: ${document.getElementById("vbDate").value}\n\n` +
+      `*CUSTOMER DETAILS*\n` +
+      `• Name: ${document.getElementById("vbName").value}\n` +
+      `• Contact number: ${document.getElementById("vbPhone").value}\n\n` +
+      `Thank you. Please contact me to discuss the booking.`;
 
-    window.open(`https://wa.me/919999063307?text=${msg}`, "_blank");
+    window.open(`https://wa.me/919999063307?text=${encodeURIComponent(msg)}`, "_blank");
   });
 
   // Close Modal
