@@ -1725,3 +1725,91 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 });
+
+// Make browser Back behave like page navigation for this single-page site.
+document.addEventListener("DOMContentLoaded", () => {
+  const backGuardKey = "__royyalBackGuard";
+  const modalStateKey = "__royyalModal";
+  let modalHistoryOpen = false;
+  let ignoreNextPopstate = false;
+  let backGuardConsumed = false;
+
+  const cameFromThisSite = (() => {
+    if (!document.referrer) return false;
+    try {
+      return new URL(document.referrer).origin === window.location.origin;
+    } catch {
+      return false;
+    }
+  })();
+
+  if (!cameFromThisSite && !history.state?.[backGuardKey]) {
+    history.pushState({ ...(history.state || {}), [backGuardKey]: true }, "", location.href);
+  }
+
+  const goToHome = () => {
+    const homeUrl = `${location.pathname}${location.search}#home`;
+    history.replaceState(history.state, "", homeUrl);
+    document.getElementById("home")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const closeOpenModal = () => {
+    const closeButton = document.querySelector("#rtDetailOverlay.open #rtCloseDetail, #rfModalOverlay.open #rfModalClose");
+    if (closeButton) closeButton.click();
+  };
+
+  const closeModalAndRemoveHistory = () => {
+    if (!modalHistoryOpen) return;
+    modalHistoryOpen = false;
+    ignoreNextPopstate = true;
+    history.back();
+  };
+
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const closeControl = target.closest("#rtCloseDetail, #rfModalClose");
+    const clickedBackdrop = target.id === "rtDetailOverlay" || target.id === "rfModalOverlay";
+    if (modalHistoryOpen && (closeControl || clickedBackdrop)) {
+      closeModalAndRemoveHistory();
+      return;
+    }
+
+    if (target.closest(".rt-poster-card, .rt-card, .rf-card")) {
+      history.pushState({ ...(history.state || {}), [modalStateKey]: true }, "", location.href);
+      modalHistoryOpen = true;
+    }
+  }, true);
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && modalHistoryOpen) closeModalAndRemoveHistory();
+  }, true);
+
+  window.addEventListener("popstate", (event) => {
+    if (ignoreNextPopstate) {
+      ignoreNextPopstate = false;
+      return;
+    }
+
+    if (modalHistoryOpen) {
+      modalHistoryOpen = false;
+      closeOpenModal();
+      return;
+    }
+
+    if (event.state?.[backGuardKey]) {
+      goToHome();
+      if (!backGuardConsumed) {
+        backGuardConsumed = true;
+        history.back();
+      }
+      return;
+    }
+
+    if (!event.state && !backGuardConsumed && (!location.hash || location.hash === "#home")) {
+      backGuardConsumed = true;
+      goToHome();
+    }
+  });
+});
