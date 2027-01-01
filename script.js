@@ -36,6 +36,13 @@ function makeCardAccessible(card, label) {
   });
 }
 
+// Looping decoration rests while its section is out of view
+document.addEventListener("DOMContentLoaded", () => {
+  const observer = new IntersectionObserver((entries) => entries.forEach((entry) =>
+    entry.target.classList.toggle("is-offscreen", !entry.isIntersecting)));
+  document.querySelectorAll("#destinations, #reviews").forEach((section) => observer.observe(section));
+});
+
 // Tells animations.js that a list was drawn again
 const announceRender = (element) =>
   document.dispatchEvent(new CustomEvent("royyal:rendered", { detail: element }));
@@ -303,6 +310,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let currentIndex = -1;
   const leaveTimers = new Map();
+  const pauseReasons = new Set();
 
   // 1. Indicators. The active one fills over 15 seconds (see fkProgress in style.css).
   const dots = slides.map((_, idx) => {
@@ -335,7 +343,7 @@ document.addEventListener("DOMContentLoaded", () => {
       source.setAttribute("src", source.dataset.src);
       video.load();
     }
-    if (document.visibilityState === "visible") video.play().catch(() => {});
+    if (document.visibilityState === "visible" && !pauseReasons.has("offscreen")) video.play().catch(() => {});
   }
 
   function unloadVideo(slide) {
@@ -380,7 +388,6 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Pause while the visitor is on a slide button or control
-  const pauseReasons = new Set();
   const setPaused = (reason, on) => {
     pauseReasons[on ? "add" : "delete"](reason);
     slider.classList.toggle("is-paused", pauseReasons.size > 0);
@@ -395,6 +402,13 @@ document.addEventListener("DOMContentLoaded", () => {
     if (hidden) slides[currentIndex].querySelector(".fk-video")?.pause();
     else playVideo(slides[currentIndex]);
   });
+
+  // Scrolled past the slider: stop decoding video so the page scrolls freely
+  new IntersectionObserver(([entry]) => {
+    setPaused("offscreen", !entry.isIntersecting);
+    if (entry.isIntersecting) playVideo(slides[currentIndex]);
+    else slides[currentIndex].querySelector(".fk-video")?.pause();
+  }, { threshold: 0.15 }).observe(slider);
 
   // 5. Arrows and touch swipe
   document.getElementById("fkPrev").addEventListener("click", () => goToSlide(currentIndex - 1, -1));
@@ -711,13 +725,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     cardsGrid.innerHTML = filteredPackages.map((pkg, idx) => `
       <article class="rt-poster-card ${idx === 0 ? "active-card" : ""} ${pkg.id === "corporate-tours" ? "corporate-poster" : ""}" data-id="${pkg.id}" data-idx="${idx}">
-        ${pkg.id === "corporate-tours" && pkg.photos.length > 1
-          ? pkg.photos.map((photo, photoIdx) => photoTag(photo, `Corporate tour photo ${photoIdx + 1}`, `class="rt-corporate-slide" style="--slide-index:${photoIdx}" `)).join("")
-          : photoTag(pkg.cover, pkg.title)}
-        <div class="rt-poster-shade"></div>
-        <div class="rt-poster-circle">${icon(tourIcons[pkg.icon] || "pin")}</div>
-        <span class="rt-poster-days">${pkg.duration}</span>
+        <div class="rt-poster-photo">
+          ${pkg.id === "corporate-tours" && pkg.photos.length > 1
+            ? pkg.photos.map((photo, photoIdx) => photoTag(photo, `Corporate tour photo ${photoIdx + 1}`, `class="rt-corporate-slide" style="--slide-index:${photoIdx}" `)).join("")
+            : photoTag(pkg.cover, pkg.title)}
+          <span class="rt-poster-days">${pkg.duration}</span>
+        </div>
         <div class="rt-poster-info">
+          <div class="rt-poster-circle">${icon(tourIcons[pkg.icon] || "pin")}</div>
           <h3>${pkg.title}</h3>
           <p class="rt-poster-sub">${pkg.route.join(" • ")}</p>
           <p class="rt-poster-highlights">${pkg.highlights || "Custom route and comfortable travel"}</p>
@@ -740,7 +755,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".rt-num-dot").forEach((dot, idx) => {
       dot.addEventListener("click", () => {
         setShowcasePreview(filteredPackages[idx], idx);
-        ignoreScrollUntil = Date.now() + 900;
+        ignoreScrollUntil = Date.now() + 1800;
         const targetCard = cardsGrid.children[idx];
         if (targetCard) cardsGrid.scrollTo({ left: targetCard.offsetLeft - cardsGrid.offsetLeft, behavior: "smooth" });
       });
@@ -754,20 +769,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // While the rail is scrolled, highlight the tour that matches its position
   let ignoreScrollUntil = 0;
-  let scrollFrame = 0;
+  let settleTimer = 0;
   cardsGrid.addEventListener("scroll", () => {
-    if (Date.now() < ignoreScrollUntil) {
-      ignoreScrollUntil = Math.max(ignoreScrollUntil, Date.now() + 200); // still gliding to a chosen tour
-      return;
-    }
-    if (scrollFrame) return;
-    scrollFrame = requestAnimationFrame(() => {
-      scrollFrame = 0;
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(() => {
+      if (Date.now() < ignoreScrollUntil) return;
       const range = cardsGrid.scrollWidth - cardsGrid.clientWidth;
-      if (range <= 0 || cardsGrid.scrollLeft < 4) return;
+      if (range <= 0) return;
       const idx = Math.round(Math.min(1, cardsGrid.scrollLeft / range) * (filteredPackages.length - 1));
       setShowcasePreview(filteredPackages[idx], idx);
-    });
+    }, 140);
   }, { passive: true });
 
   // Carousel Scroll Arrows
@@ -1160,13 +1171,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     grid.innerHTML = list.map(v => `
       <article class="rf-card" data-id="${v.id}">
+        <div class="rf-card-top">
+          <span class="rf-cat-pill">${v.catLabel}</span>
+          <h3>${v.name}</h3>
+        </div>
         <div class="rf-card-visual">
           ${photoTag(v.img, v.name)}
-          <span class="rf-cat-pill">${v.catLabel}</span>
           <span class="rf-seat-pill">${v.seatsLabel}</span>
         </div>
         <div class="rf-card-body">
-          <h3>${v.name}</h3>
           <p class="rf-card-desc">${v.tagline}</p>
           <div class="rf-mini-tags">
             <span class="rf-mini-tag">${icon("snow")} ${v.ac}</span>
@@ -1181,14 +1194,8 @@ document.addEventListener("DOMContentLoaded", () => {
       </article>
     `).join("");
 
-    // Cursor-follow Spotlight Glow + Click to Open Modal
+    // Click to Open Modal
     document.querySelectorAll(".rf-card").forEach(card => {
-      card.addEventListener("mousemove", (e) => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-        card.style.setProperty("--my", `${e.clientY - rect.top}px`);
-      });
-
       card.addEventListener("click", () => openVehicleModal(card.dataset.id));
       makeCardAccessible(card, card.querySelector("h3").textContent);
       card.querySelector(".rf-inspect-btn").tabIndex = -1;

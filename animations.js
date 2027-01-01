@@ -78,14 +78,12 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Cards slide up in turn while their photo opens like a curtain
+  // Cards slide up in turn (opacity and transform only, which the GPU handles)
   function revealCards(list) {
     const cards = [...list.children];
     gsap.set(cards, { opacity: 0, y: 48 });
     const show = (items) => {
       gsap.to(items, { opacity: 1, y: 0, duration: 0.95, stagger: 0.09, ease: "power3.out", clearProps: "opacity,transform" });
-      const photos = items.flatMap((item) => [...item.querySelectorAll(".rf-card-visual")]);
-      if (photos.length) gsap.from(photos, { clipPath: "inset(0 0 100% 0)", duration: 1.15, stagger: 0.09, ease: "power3.inOut", clearProps: "clipPath" });
     };
     // A sideways rail appears together; a grid appears row by row
     if (getComputedStyle(list).overflowX === "auto") {
@@ -114,11 +112,11 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // One slow drift behind the feedback form; more would cost scroll smoothness
   function addParallax() {
-    const drift = (target, trigger, from, to, start = "top bottom") =>
-      gsap.fromTo(target, { yPercent: from }, { yPercent: to, ease: "none", scrollTrigger: { trigger, start, end: "bottom top", scrub: true } });
-    drift(".fk-track", ".fk-slider", 0, 14, "top top");
-    drift("#rtBgLayer", ".rt-showcase", -7, 7);
-    drift(".rx-feedback-bg", ".rx-feedback-section", -8, 8);
+    gsap.fromTo(".rx-feedback-bg", { yPercent: -7 }, {
+      yPercent: 7, ease: "none",
+      scrollTrigger: { trigger: ".rx-feedback-section", start: "top bottom", end: "bottom top", scrub: true }
+    });
   }
 });
