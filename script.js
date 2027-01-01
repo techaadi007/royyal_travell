@@ -9,7 +9,7 @@ const tourIcons = {
 };
 
 // Light copy of a local photo (built by tools/build-optimized-images.py)
-const lightPhoto = (src) => /^assets\/(?!media|optimized)/.test(src)
+const lightPhoto = (src) => /^assets\/(?!media|optimized|uploads)/.test(src)
   ? src.replace(/^assets\//, "assets/optimized/").replace(/\.\w+$/, ".webp")
   : src;
 
@@ -22,7 +22,7 @@ document.addEventListener("error", (e) => {
 }, true);
 
 const photoTag = (src, alt, extra = "") =>
-  `<img src="${lightPhoto(src)}" data-original="${src}" alt="${alt}" loading="lazy" decoding="async" ${extra}/>`;
+  `<img src="${esc(lightPhoto(src))}" data-original="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async" ${extra}/>`;
 
 // Cards open on click; let the keyboard do the same
 function makeCardAccessible(card, label) {
@@ -79,30 +79,27 @@ const corporateDestinations = [
   "Prayagraj", "Sarnath", "Varanasi", "Vrindavan"
 ];
 
-// Each tour card has its own destination photograph.
-function applyTourCardPhotos(packages) {
-  const localCovers = {
-    "delhi-chandigarh-amritsar-kashmir": "assets/destinations/kashmir-view.jpg",
-    "char-dham": "assets/corporate-banners/chardham-yatra.jpg",
-    "khatu-salasar-jeen-mata": "assets/destinations/khatu-salasar-jeed.jpg"
-  };
-  for (const pkg of packages) {
-    const credit = window.tourCardPhotoCredits?.[pkg.id];
-    const cover = credit ? `assets/tour-card-photos/${credit.file}` : localCovers[pkg.id];
-    if (!cover) continue;
-    pkg.cover = cover;
-    pkg.photos = [cover];
-    pkg.photoCredit = credit || (pkg.id === "char-dham" ? window.corporateBannerCredits?.["Chardham Yatra"] : null);
-    // Older stock clips do not always depict the selected destination.
-    delete pkg.video;
-  }
+// Tours and vehicles live in data/catalogue.js, which the admin panel updates
+const catalogue = window.royyalCatalogue;
+const visibleTours = catalogue.tours.filter((tour) => !tour.hidden);
+const visibleVehicles = catalogue.vehicles.filter((vehicle) => !vehicle.hidden);
+
+// Catalogue text is plain text, so make it safe to place inside HTML
+const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+// Credit the photographer only while the tour still uses the credited photo
+function tourPhotoCredit(pkg) {
+  const credit = window.tourCardPhotoCredits?.[pkg.id];
+  if (credit && pkg.cover === `assets/tour-card-photos/${credit.file}`) return credit;
+  return Object.values(window.corporateBannerCredits || {})
+    .find((item) => pkg.cover === `assets/corporate-banners/${item.file}`);
 }
 
 function renderPhotoCredit(pkg, destination) {
   const element = document.getElementById("corporateBannerCredit");
   const credit = pkg.id === "corporate-tours"
     ? window.corporateBannerCredits?.[destination]
-    : pkg.photoCredit;
+    : tourPhotoCredit(pkg);
   element.replaceChildren();
   element.hidden = !credit;
   if (!credit) return;
@@ -170,63 +167,6 @@ function renderTourMedia(pkg) {
     if (pkg.video) addThumb("Play tour video", null, showVideo);
   }
 }
-
-const additionalTourPackages = [
-  {
-    id: "corporate-tours", icon: "💼", category: "corporate",
-    title: "Corporate Tours", duration: "Customizable Tour",
-    cover: "assets/tour-banners/corporate-udaipur.webp",
-    photos: [
-      "assets/tour-banners/corporate-udaipur.webp",
-      "assets/tour-banners/corporate-himalaya.webp",
-      "assets/tour-banners/corporate-agra.webp",
-      "assets/tour-banners/corporate-jaipur.webp",
-    ],
-    highlights: "Choose from North India destinations for your corporate group",
-    route: ["North India"],
-    itinerary: ["Choose destinations and confirm group travel requirements", "Arrange sightseeing, transport and stay for the group", "Plan the return journey"]
-  },
-  {
-    id: "honeymoon-shimla-manali", icon: "💞", category: "hills",
-    title: "Honeymoon Special Shimla Manali Tour",
-    duration: "6 Days / 5 Nights",
-    cover: "assets/tour-banners/shimla-honeymoon.webp",
-    photos: ["assets/tour-banners/shimla-honeymoon.webp"],
-    highlights: "Romantic hill stays • Shimla • Kullu • Manali • Solang Valley",
-    highlightList: ["Chandigarh Rock Garden", "Mall Road Stroll", "Shimla Church", "Scandal Point", "The Ridge, Shimla", "Pandoh Dam", "Scenic Kullu Valley", "Kullu Shawl Factory", "Manali Hill Station", "Rohtang Road Snow Point", "Hidimba Mandir", "Tibetan Buddhist Monastery", "Shopping in Manali", "Bonfire & Folk Dance", "Atal Tunnel Drive", "Solang Valley", "Ropeway Ride"],
-    highlightNote: "Sightseeing depends on weather, local permissions and availability. Snow points and activities are seasonal.",
-    route: ["Delhi", "Chandigarh", "Shimla", "Kullu", "Manali", "Delhi"],
-    itinerary: [
-      "Delhi to Shimla via Chandigarh and Rock Garden",
-      "Shimla sightseeing — Ridge, Church, Scandal Point and Mall Road",
-      "Shimla to Manali via Pandoh Dam and Kullu Valley",
-      "Manali local — Hidimba Temple, monastery and shopping",
-      "Solang Valley and Atal Tunnel, subject to local conditions",
-      "Return from Manali to Delhi"
-    ]
-  },
-  {
-    id: "delhi-chandigarh-amritsar-kashmir", icon: "🏔️", category: "hills",
-    title: "Delhi, Chandigarh, Amritsar & Kashmir Tour",
-    duration: "Customizable Tour",
-    cover: "assets/destinations/kashmir-tour.jpg",
-    video: "assets/media/kashmir.mp4",
-    photos: ["assets/destinations/kashmir-tour.jpg", "assets/destinations/kashmir-view.jpg"],
-    highlights: "Chandigarh • Golden Temple • Srinagar • Gulmarg • Pahalgam",
-    highlightList: ["Chandigarh Rock Garden", "Sukhna Lake", "Golden Temple, Amritsar", "Srinagar Dal Lake", "Shikara Ride", "Gulmarg", "Pahalgam", "Mughal Gardens"],
-    highlightNote: "Suggested stops depend on weather, road access and local availability.",
-    route: ["Delhi", "Chandigarh", "Amritsar", "Srinagar", "Gulmarg", "Pahalgam", "Delhi"],
-    itinerary: [
-      "Delhi to Chandigarh — Rock Garden and Sukhna Lake",
-      "Chandigarh to Amritsar — Golden Temple visit",
-      "Travel from Amritsar to Srinagar",
-      "Srinagar sightseeing — Dal Lake and Mughal Gardens",
-      "Gulmarg day trip, subject to conditions",
-      "Pahalgam sightseeing",
-      "Return to Delhi with travel stops arranged as needed"
-    ]
-  }
-];
 
 function renderTourHighlights(pkg) {
   const card = document.getElementById("detHighlightsCard");
@@ -431,254 +371,8 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 document.addEventListener("DOMContentLoaded", () => {
-  const royyalFleets = [
-    { id: "dzire", name: "Maruti Swift Dzire", seats: "4+1 Seater", img: "assets/vehicles/gallery/dzire-tour-s/dzire-front-blue-banner.jpg" },
-    { id: "etios", name: "Toyota Etios", seats: "4+1 Seater", img: "assets/vehicles/gallery/toyota-etios/front-hills.webp" },
-    { id: "aura", name: "Hyundai Aura", seats: "4+1 Seater", img: "assets/vehicles/gallery/hyundai-aura/front-hills.webp" },
-    { id: "ertiga", name: "Maruti Ertiga", seats: "6+1 Seater", img: "assets/vehicles/gallery/ertiga-6plus1-new/front.webp" },
-    { id: "crysta", name: "Toyota Innova Crysta", seats: "6+1 & 7+1 Seater", img: "assets/vehicles/gallery/innova-crysta-webp/front-hills.webp" },
-    { id: "hycross", name: "Toyota Innova Hycross", seats: "6+1 Seater", img: "assets/vehicles/gallery/innova-hycross/front.webp" },
-    { id: "urbania", name: "Force Urbania", seats: "10+1 / 12+1 / 16+1 Seater", img: "assets/vehicles/gallery/force-urbania/front-hills.webp" },
-    { id: "traveller", name: "Tempo Traveller", seats: "10 / 12 / 15 / 16 / 17 / 20 Seater", img: "assets/vehicles/gallery/tempo-traveller/front-hills.webp" },
-    { id: "minibus", name: "Mini Luxury Bus", seats: "18 / 21 / 27 Seater", img: "assets/vehicles/gallery/mini-luxury-bus/front-hills.webp" },
-    { id: "coach", name: "Large Luxury Coach", seats: "41 / 45 / 49 Seater", img: "assets/vehicles/gallery/large-luxury-coach/front-hills.webp" },
-    { id: "volvo", name: "Volvo Luxury Coach", seats: "41 / 45 Seater", img: "assets/vehicles/gallery/volvo-luxury-coach/front-hills.webp" }
-  ];
-
-  const packagesData = [
-    ...additionalTourPackages,
-    {
-      id: "mathura-agra", icon: "🛕", category: "spiritual",
-      title: "Mathura, Vrindavan & Agra",
-      duration: "3 Days / 2 Nights",
-      cover: "assets/tour-banners/mathura-tour.jpg",
-      video: "https://assets.mixkit.co/videos/preview/mixkit-taj-mahal-in-india-43020-large.mp4",
-      photos: [
-        "assets/tour-banners/mathura-tour.jpg",
-        "assets/tour-banners/mathura-tour.jpg"
-      ],
-      highlights: "Krishna Janmabhoomi • Gokul • Barsana • Taj Mahal",
-      route: ["Delhi", "Mathura", "Vrindavan", "Gokul", "Barsana", "Agra", "Delhi"],
-      itinerary: [
-        "Delhi to Mathura (Krishna Janmabhoomi) & Gokul Darshan",
-        "Vrindavan (Banke Bihari, Prem Mandir) & Barsana (Radha Rani)",
-        "Agra (Taj Mahal, Agra Fort) & Return to New Delhi"
-      ]
-    },
-    {
-      id: "golden-triangle", icon: "🏰", category: "heritage",
-      title: "Golden Triangle: Delhi, Agra & Jaipur",
-      duration: "5 Days / 4 Nights",
-      cover: "https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=1400&q=80",
-      video: "https://assets.mixkit.co/videos/preview/mixkit-aerial-view-of-a-palace-in-india-43018-large.mp4",
-      photos: [
-        "https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=900&q=80",
-        "https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=900&q=80"
-      ],
-      highlights: "Three iconic cities • Braj darshan • Forts and royal heritage",
-      route: ["Delhi", "Mathura", "Vrindavan", "Agra", "Jaipur", "Delhi"],
-      itinerary: [
-        "Delhi Sightseeing: India Gate, Qutub Minar, Lotus Temple, Red Fort",
-        "Delhi to Agra via Mathura-Vrindavan Darshan",
-        "Agra: Taj Mahal, Agra Fort, Mehtab Bagh -> Drive to Jaipur",
-        "Jaipur: Amber Fort, Hawa Mahal, City Palace & Jantar Mantar",
-        "Jaipur Shopping & Return to New Delhi"
-      ]
-    },
-    {
-      id: "amritsar-vaishnodevi", icon: "🙏", category: "spiritual",
-      title: "Amritsar & Vaishno Devi",
-      duration: "5 Days / 4 Nights",
-      cover: "https://images.unsplash.com/photo-1514222134-b57cbb8ce073?auto=format&fit=crop&w=1400&q=80",
-      video: "https://assets.mixkit.co/videos/preview/mixkit-snowy-mountains-under-a-blue-sky-42882-large.mp4",
-      photos: [
-        "https://images.unsplash.com/photo-1514222134-b57cbb8ce073?auto=format&fit=crop&w=900&q=80"
-      ],
-      highlights: "Golden Temple • Vaishno Devi • Shivkhodi",
-      route: ["Delhi", "Amritsar", "Katra", "Vaishno Devi", "Shivkhodi", "Delhi"],
-      itinerary: [
-        "Delhi to Amritsar — Golden Temple & Wagah Border",
-        "Amritsar to Katra Base Camp Stay",
-        "Maa Vaishno Devi Bhawan Darshan",
-        "Shivkhodi Holy Cave Darshan",
-        "Katra to New Delhi Comfortable Return"
-      ]
-    },
-    {
-      id: "shimla-manali", icon: "❄️", category: "hills",
-      title: "Shimla Kullu Manali",
-      duration: "6 Days / 5 Nights",
-      cover: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=1400&q=80",
-      video: "https://assets.mixkit.co/videos/preview/mixkit-snowy-mountains-under-a-blue-sky-42882-large.mp4",
-      photos: [
-        "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=900&q=80"
-      ],
-      highlights: "Scenic Himalayan drive • Kufri • Solang Valley • Atal Tunnel",
-      route: ["Delhi", "Chandigarh", "Shimla", "Kufri", "Kullu", "Manali", "Delhi"],
-      itinerary: [
-        "Delhi to Shimla via Chandigarh — Mall Road",
-        "Shimla & Kufri Snow Point",
-        "Shimla to Manali via Kullu Valley",
-        "Manali Local: Hadimba Temple & Mall Road",
-        "Solang Valley / Atal Tunnel Adventure",
-        "Manali to New Delhi Return"
-      ]
-    },
-    {
-      id: "uttarakhand-nainital", icon: "🐅", category: "hills",
-      title: "Corbett, Nainital & Kainchi Dham",
-      duration: "4 Days / 3 Nights",
-      cover: "https://images.unsplash.com/photo-1610715936287-6c2ad208cdbf?auto=format&fit=crop&w=1400&q=80",
-      video: "https://assets.mixkit.co/videos/preview/mixkit-waterfall-in-forest-2213-large.mp4",
-      photos: [
-        "https://images.unsplash.com/photo-1610715936287-6c2ad208cdbf?auto=format&fit=crop&w=900&q=80"
-      ],
-      highlights: "Jim Corbett • Nainital Lake • Bhimtal • Kainchi Dham",
-      route: ["Delhi", "Jim Corbett", "Nainital", "Bhimtal", "Bhowali", "Kainchi Dham", "Delhi"],
-      itinerary: [
-        "Delhi to Jim Corbett Jungle Safari & Resort Stay",
-        "Jim Corbett to Nainital — Naini Lake & Mall Road",
-        "Bhimtal, Bhowali & Neem Karoli Baba (Kainchi Dham)",
-        "Nainital to New Delhi Return"
-      ]
-    },
-    {
-      id: "char-dham", icon: "🏔️", category: "spiritual",
-      title: "Char Dham Yatra",
-      duration: "12 Days / 11 Nights",
-      cover: "https://images.unsplash.com/photo-1612438214708-f428a707dd4e?auto=format&fit=crop&w=1400&q=80",
-      video: "https://assets.mixkit.co/videos/preview/mixkit-snowy-mountains-under-a-blue-sky-42882-large.mp4",
-      photos: ["https://images.unsplash.com/photo-1612438214708-f428a707dd4e?auto=format&fit=crop&w=900&q=80"],
-      highlights: "Yamunotri • Gangotri • Kedarnath • Badrinath",
-      route: ["New Delhi", "Haridwar", "Yamunotri", "Gangotri", "Kedarnath", "Badrinath", "New Delhi"],
-      itinerary: [
-        "Day 1: Delhi to Haridwar; evening Ganga Aarti",
-        "Day 2: Haridwar to Barkot via Mussoorie",
-        "Day 3: Yamunotri darshan; return to Barkot",
-        "Day 4: Barkot to Uttarkashi",
-        "Day 5: Gangotri darshan; return to Uttarkashi",
-        "Day 6: Uttarkashi to Guptkashi",
-        "Day 7: Kedarnath trek and darshan",
-        "Day 8: Kedarnath to Guptkashi",
-        "Day 9: Guptkashi to Badrinath via Chopta and Joshimath",
-        "Day 10: Badrinath darshan; drive toward Rishikesh",
-        "Days 11-12: Return to Delhi"
-      ]
-    },
-    {
-      id: "himalayan-5n6d", icon: "🌊", category: "hills",
-      title: "Himalayan Adventure",
-      duration: "6 Days / 5 Nights",
-      cover: "https://images.unsplash.com/photo-1596021688656-35fdc9ed0274?auto=format&fit=crop&w=1400&q=80",
-      video: "https://assets.mixkit.co/videos/preview/mixkit-waterfall-in-forest-2213-large.mp4",
-      photos: ["https://images.unsplash.com/photo-1596021688656-35fdc9ed0274?auto=format&fit=crop&w=900&q=80"],
-      highlights: "Sahastradhara • Mussoorie • Kanatal • Rishikesh Ganga Aarti",
-      route: ["Delhi", "Sahastradhara", "Mussoorie", "Kanatal", "Dhanaulti", "Rishikesh", "Haridwar", "Delhi"],
-      itinerary: [
-        "Day 1: Delhi to Sahastradhara, then Mussoorie",
-        "Day 2: Mussoorie sightseeing — Mall Road, Kempty Falls and Gun Hill",
-        "Day 3: Mussoorie to Dhanaulti and Kanatal",
-        "Day 4: Kanatal stay with Himalayan views",
-        "Day 5: Kanatal to Rishikesh; Ganga Aarti",
-        "Day 6: Rishikesh sightseeing and return toward Delhi"
-      ]
-    },
-    {
-      id: "mussoorie-8d7n", icon: "🏕️", category: "hills",
-      title: "Mussoorie Kanatal Grand",
-      duration: "8 Days / 7 Nights",
-      cover: "https://images.unsplash.com/photo-1609766857041-ed402ea8069a?auto=format&fit=crop&w=1400&q=80",
-      video: "https://assets.mixkit.co/videos/preview/mixkit-waterfall-in-forest-2213-large.mp4",
-      photos: [
-        "https://images.unsplash.com/photo-1609766857041-ed402ea8069a?auto=format&fit=crop&w=900&q=80"
-      ],
-      highlights: "Mussoorie • Dhanaulti • Kanatal • Rishikesh • Haridwar",
-      route: ["Delhi", "Mussoorie", "Dhanaulti", "Kanatal", "Rishikesh", "Haridwar", "Delhi"],
-      itinerary: [
-        "Day 1: Delhi - Mussoorie",
-        "Day 2: Mussoorie Local",
-        "Day 3: Mussoorie to Kanatal via Dhanaulti",
-        "Day 4: Kanatal Stay",
-        "Day 5: Kanatal to Rishikesh",
-        "Day 6: Rishikesh Local",
-        "Day 7: Rishikesh to Haridwar",
-        "Day 8: Haridwar to Delhi Drop"
-      ]
-    },
-    {
-      id: "rajasthan-grand-tour", icon: "🏰", category: "heritage",
-      title: "Rajasthan Heritage Tour",
-      duration: "Customizable Tour",
-      cover: "assets/tour-banners/rajasthan-heritage.jpg",
-      video: "https://assets.mixkit.co/videos/preview/mixkit-aerial-view-of-a-palace-in-india-43018-large.mp4",
-      photos: ["assets/tour-banners/rajasthan-heritage.jpg"],
-      highlights: "Best season: Oct–Mar • Royal forts • Desert safaris • Local culture",
-      route: ["Delhi", "Jaipur", "Jodhpur", "Jaisalmer", "Bikaner", "Udaipur", "Pushkar", "Mount Abu", "Delhi"],
-      itinerary: [
-        "Explore Jaipur — Amber Fort, Hawa Mahal and City Palace",
-        "Discover Jodhpur, the Blue City and Mehrangarh Fort",
-        "Visit Jaisalmer's golden fort and desert dunes",
-        "See Bikaner and its historic desert architecture",
-        "Enjoy Udaipur's lakes and royal palaces",
-        "Visit Pushkar's sacred lake and Brahma Temple",
-        "Add Mount Abu, Rajasthan's hill station, to your route",
-        "Brochure recommends October to March as the best travel season",
-        "The route and number of days can be customized"
-      ]
-    },
-    {
-      id: "khatu-salasar-jeen-mata", icon: "🙏", category: "spiritual",
-      title: "Khatu Shyam, Salasar & Jeen Mata",
-      duration: "Customizable Tour",
-      cover: "https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=1400&q=80",
-      video: "https://assets.mixkit.co/videos/preview/mixkit-aerial-view-of-a-palace-in-india-43018-large.mp4",
-      photos: ["https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=900&q=80"],
-      highlights: "Khatu Shyam Ji • Salasar Balaji • Jeen Mata Mandir",
-      route: ["Delhi", "Khatu Shyam Ji", "Salasar Balaji", "Jeen Mata Mandir", "Delhi"],
-      itinerary: [
-        "Depart Delhi for Khatu Shyam Ji darshan",
-        "Continue to Salasar Balaji for darshan",
-        "Visit Jeen Mata Mandir",
-        "Return to Delhi; trip duration can be customized"
-      ]
-    },
-    {
-      id: "hemkund-sahib-yatra", icon: "🕊️", category: "spiritual",
-      title: "Hemkund Sahib Yatra",
-      duration: "Customizable Tour",
-      cover: "assets/tour-banners/hemkund-sahib.jpg",
-      video: "https://assets.mixkit.co/videos/preview/mixkit-snowy-mountains-under-a-blue-sky-42882-large.mp4",
-      photos: ["assets/tour-banners/hemkund-sahib.jpg"],
-      highlights: "Haridwar • Rishikesh • Govindghat • Ghangaria • Hemkund Sahib",
-      route: ["Delhi", "Haridwar", "Rishikesh", "Govindghat", "Ghangaria", "Hemkund Sahib", "Delhi"],
-      itinerary: [
-        "Travel from Delhi to Haridwar and Rishikesh",
-        "Continue through the Himalayan route to Govindghat",
-        "Proceed to Ghangaria, the base for the Hemkund Sahib trek",
-        "Visit Hemkund Sahib and return via Ghangaria and Govindghat",
-        "Route and rest days can be customized for your group"
-      ]
-    },
-    {
-      id: "ayodhya-kashi-pilgrimage", icon: "🛕", category: "spiritual",
-      title: "Ayodhya, Kashi & Gaya Pilgrimage",
-      duration: "Customizable Tour",
-      cover: "assets/tour-banners/ayodhya-tour.jpg",
-      video: "https://assets.mixkit.co/videos/preview/mixkit-taj-mahal-in-india-43020-large.mp4",
-      photos: ["assets/tour-banners/ayodhya-tour.jpg"],
-      highlights: "Ayodhya • Naimisharanya • Prayagraj • Kashi • Gaya • Bodhgaya",
-      route: ["Delhi", "Ayodhya", "Naimisharanya", "Prayagraj", "Kashi", "Gaya", "Bodhgaya", "Delhi"],
-      itinerary: [
-        "Begin the pilgrimage from Delhi to Ayodhya",
-        "Visit Naimisharanya and continue to Prayagraj",
-        "Explore Kashi and its sacred ghats and temples",
-        "Continue to Gaya and Bodhgaya",
-        "Return to Delhi; stops and duration can be customized"
-      ]
-    }
-  ];
-
-  applyTourCardPhotos(packagesData);
+  const royyalFleets = visibleVehicles.map((v) => ({ id: v.id, name: v.name, seats: v.seatsLabel, img: v.img }));
+  const packagesData = visibleTours;
   const cardsGrid = document.getElementById("rtCardsGrid");
   const bgLayer = document.getElementById("rtBgLayer");
   const hudNumbers = document.getElementById("rtHudNumbers");
@@ -687,7 +381,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let filteredPackages = [...packagesData];
   let activePackage = packagesData[0];
-  let selectedFleet = royyalFleets[2];
+  let selectedFleet = royyalFleets[2] || royyalFleets[0];
 
   let previewed = null;
 
@@ -707,7 +401,7 @@ document.addEventListener("DOMContentLoaded", () => {
     previewed = pkg;
     showBackground(pkg.cover);
     document.getElementById("rtHeroTitle").textContent = pkg.title;
-    document.getElementById("rtStageRoute").innerHTML = pkg.route.map(stop => `<span>${stop}</span>`).join("");
+    document.getElementById("rtStageRoute").innerHTML = pkg.route.map(stop => `<span>${esc(stop)}</span>`).join("");
     document.getElementById("hudDuration").textContent = pkg.duration;
     document.getElementById("hudStops").textContent = `${pkg.route.length} Key Stops`;
 
@@ -729,13 +423,13 @@ document.addEventListener("DOMContentLoaded", () => {
           ${pkg.id === "corporate-tours" && pkg.photos.length > 1
             ? pkg.photos.map((photo, photoIdx) => photoTag(photo, `Corporate tour photo ${photoIdx + 1}`, `class="rt-corporate-slide" style="--slide-index:${photoIdx}" `)).join("")
             : photoTag(pkg.cover, pkg.title)}
-          <span class="rt-poster-days">${pkg.duration}</span>
+          <span class="rt-poster-days">${esc(pkg.duration)}</span>
         </div>
         <div class="rt-poster-info">
           <div class="rt-poster-circle">${icon(tourIcons[pkg.icon] || "pin")}</div>
-          <h3>${pkg.title}</h3>
-          <p class="rt-poster-sub">${pkg.route.join(" • ")}</p>
-          <p class="rt-poster-highlights">${pkg.highlights || "Custom route and comfortable travel"}</p>
+          <h3>${esc(pkg.title)}</h3>
+          <p class="rt-poster-sub">${esc(pkg.route.join(" • "))}</p>
+          <p class="rt-poster-highlights">${esc(pkg.highlights || "Custom route and comfortable travel")}</p>
           <span class="rt-poster-cta">View itinerary & book →</span>
         </div>
       </article>
@@ -831,7 +525,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderPhotoCredit(activePackage, destinationSelect.value);
 
     document.getElementById("detRouteFlow").innerHTML = activePackage.route
-      .map((s, i) => `<span class="rt-route-pill">${s}</span>${i < activePackage.route.length - 1 ? '<span class="rt-route-arrow">→</span>' : ""}`)
+      .map((s, i) => `<span class="rt-route-pill">${esc(s)}</span>${i < activePackage.route.length - 1 ? '<span class="rt-route-arrow">→</span>' : ""}`)
       .join("");
 
     renderTourHighlights(activePackage);
@@ -857,7 +551,7 @@ document.addEventListener("DOMContentLoaded", () => {
     container.innerHTML = days.map((text, idx) => `
       <div class="rt-day-item">
         <span class="rt-day-badge">Day ${idx + 1}</span>
-        <textarea class="rt-day-input" rows="1" aria-label="Day ${idx + 1}">${text}</textarea>
+        <textarea class="rt-day-input" rows="1" aria-label="Day ${idx + 1}">${esc(text)}</textarea>
         <button type="button" class="rt-day-del" title="Remove" aria-label="Remove">✕</button>
       </div>
     `).join("");
@@ -890,8 +584,8 @@ document.addEventListener("DOMContentLoaded", () => {
     grid.innerHTML = royyalFleets.map(f => `
       <button type="button" class="rt-fleet-card ${f.id === selectedFleet.id ? "selected" : ""}" data-fid="${f.id}">
         ${photoTag(f.img, "")}
-        <span class="rt-fleet-copy"><span class="rt-fleet-name">${f.name}</span>
-        <span class="rt-fleet-seats">${f.seats}</span></span>
+        <span class="rt-fleet-copy"><span class="rt-fleet-name">${esc(f.name)}</span>
+        <span class="rt-fleet-seats">${esc(f.seats)}</span></span>
       </button>
     `).join("");
 
@@ -958,204 +652,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 document.addEventListener("DOMContentLoaded", () => {
-  // Complete Royyal Tourist Fleet (From Your Posters)
-  const fleetData = [
-    {
-      id: "dzire",
-      name: "Maruti Swift Dzire",
-      category: "cars",
-      catLabel: "SEDAN CAR",
-      seatsLabel: "4+1 Seater",
-      variants: ["4+1 Seater AC Sedan"],
-      ac: "Chilled AC",
-      luggage: "2-3 Medium Bags",
-      gallery: [
-        "assets/vehicles/gallery/dzire-tour-s/dzire-front-blue-banner.jpg",
-        "assets/vehicles/gallery/dzire-tour-s/dzire-side.jpg",
-        "assets/vehicles/gallery/dzire-tour-s/dzire-rear.jpg",
-        "assets/vehicles/gallery/dzire-tour-s/dzire-dashboard.jpg",
-        "assets/vehicles/gallery/dzire-tour-s/dzire-rear-seats.jpg"
-      ],
-      img: "assets/vehicles/gallery/dzire-tour-s/dzire-front-blue-banner.jpg",
-      tagline: "Most economical & comfortable sedan for couples and small families.",
-      features: ["Well-Maintained AC", "Experienced Chauffeur", "Music System & Charging", "Clean Seat Covers"],
-      idealFor: ["Delhi Local", "Agra Same Day", "Mathura-Vrindavan", "Airport Transfer"]
-    },
-    {
-      id: "etios",
-      name: "Toyota Etios",
-      category: "cars",
-      catLabel: "COMFORT SEDAN",
-      seatsLabel: "4+1 Seater",
-      variants: ["4+1 Seater AC Sedan"],
-      ac: "Super Cool AC",
-      luggage: "3 Large Bags",
-      gallery: ["front-hills", "side", "rear-hills", "dashboard", "rear-seats"].map(name => `assets/vehicles/gallery/toyota-etios/${name}.webp`),
-      img: "assets/vehicles/gallery/toyota-etios/front-hills.webp",
-      tagline: "Spacious legroom and extra-large boot space for long highway trips.",
-      features: ["Extra Legroom", "Large Boot Space", "Smooth Highway Ride", "24x7 Support"],
-      idealFor: ["Golden Triangle", "Jaipur Trip", "Outstation Duty", "Corporate Travel"]
-    },
-    {
-      id: "aura",
-      name: "Hyundai Aura",
-      category: "cars",
-      catLabel: "COMPACT SEDAN",
-      seatsLabel: "4+1 Seater",
-      variants: ["4+1 Seater AC Sedan"],
-      ac: "Chilled AC",
-      luggage: "2-3 Medium Bags",
-      gallery: ["front-hills", "side", "rear-hills", "dashboard", "rear-seats"].map(name => `assets/vehicles/gallery/hyundai-aura/${name}.webp`),
-      img: "assets/vehicles/gallery/hyundai-aura/front-hills.webp",
-      tagline: "Comfortable compact sedan for local rides and outstation travel.",
-      features: ["Air Conditioning", "Comfortable Seating", "Experienced Chauffeur", "Clean Interiors"],
-      idealFor: ["Delhi Local", "Airport Transfer", "Agra Same Day", "Small Families"]
-    },
-    {
-      id: "ertiga",
-      name: "Maruti Ertiga",
-      category: "cars",
-      catLabel: "ECONOMY MUV",
-      seatsLabel: "6+1 Seater",
-      variants: ["6+1 Seater AC MUV"],
-      ac: "Dual Row AC",
-      luggage: "3-4 Bags + Carrier",
-      gallery: [
-        "assets/vehicles/gallery/ertiga-6plus1-new/front.webp",
-        "assets/vehicles/gallery/ertiga-6plus1-new/rear.webp",
-        "assets/vehicles/gallery/ertiga-6plus1-new/dashboard.jpg",
-        "assets/vehicles/gallery/ertiga-6plus1-new/rear-seats.jpg"
-      ],
-      img: "assets/vehicles/gallery/ertiga-6plus1-new/front.webp",
-      tagline: "Budget-friendly 7-seater family MUV with roof luggage carrier.",
-      features: ["Roof Luggage Carrier", "Dual AC Vents", "Comfortable 3 Rows", "Economy Rates"],
-      idealFor: ["Family Trips", "Nainital & Corbett", "Haridwar-Rishikesh", "Weekend Getaways"]
-    },
-    {
-      id: "crysta",
-      name: "Toyota Innova Crysta",
-      category: "cars",
-      catLabel: "PREMIUM MUV",
-      seatsLabel: "6+1 & 7+1 Seater",
-      variants: ["6+1 Captain Seats", "7+1 Bench Seat"],
-      ac: "Automatic Climate AC",
-      luggage: "4-5 Large Bags",
-      gallery: ["front-hills", "side-hotel", "interior-captain", "interior-bench"].map(name => `assets/vehicles/gallery/innova-crysta-webp/${name}.webp`),
-      img: "assets/vehicles/gallery/innova-crysta-webp/front-hills.webp",
-      tagline: "India's #1 highway & mountain cruiser with unmatched ride comfort.",
-      features: ["Captain Seat Option", "Hill-Ready Power", "Plush Leather Interiors", "Charging Points"],
-      idealFor: ["Char Dham Yatra", "Shimla-Manali", "VIP & Corporate", "Long Family Tours"]
-    },
-    {
-      id: "hycross",
-      name: "Toyota Innova Hycross",
-      category: "cars",
-      catLabel: "LUXURY HYBRID",
-      seatsLabel: "6+1 Seater",
-      variants: ["6+1 Luxury Ottoman Seats"],
-      ac: "Multi-Zone AC",
-      luggage: "4-5 Large Bags",
-      gallery: [
-        "assets/vehicles/gallery/innova-hycross/front.webp",
-        "assets/vehicles/gallery/innova-hycross/side.webp",
-        "assets/vehicles/gallery/innova-hycross/rear.webp",
-        "assets/vehicles/gallery/innova-hycross/dashboard.webp",
-        "assets/vehicles/gallery/innova-hycross/seats.webp"
-      ],
-      img: "assets/vehicles/gallery/innova-hycross/front.webp",
-      tagline: "Ultra-silent luxury hybrid cabin with ottoman reclining seats.",
-      features: ["Ottoman Recliner Seats", "Panoramic Sunroof", "Whisper-Quiet Cabin", "Premium Sound"],
-      idealFor: ["Luxury Golden Triangle", "VIP Guests", "Executive Travel", "Honeymoon Tours"]
-    },
-    {
-      id: "urbania",
-      name: "Force Urbania",
-      category: "traveller",
-      catLabel: "LUXURY VAN",
-      seatsLabel: "10+1 / 12+1 / 16+1 Seater",
-      variants: ["10+1 Seater", "12+1 Seater", "16+1 Seater"],
-      colors: ["White", "Black"],
-      ac: "Individual AC Vents",
-      luggage: "12+ Large Bags",
-      gallery: [
-        "assets/vehicles/gallery/force-urbania/front-hills.webp",
-        "assets/vehicles/gallery/force-urbania/front-hotel.webp",
-        "assets/vehicles/gallery/force-urbania/side.webp",
-        "assets/vehicles/gallery/force-urbania/interior.webp"
-      ],
-      img: "assets/vehicles/gallery/force-urbania/front-hills.webp",
-      tagline: "Next-generation European-style luxury van with zero cabin noise.",
-      features: ["Reclining Sofa Seats", "Individual Reading Lights", "USB Ports Every Seat", "Panoramic Windows"],
-      idealFor: ["Char Dham Groups", "Destination Weddings", "Corporate Offsites", "Himachal Tours"]
-    },
-    {
-      id: "traveller",
-      name: "Tempo Traveller",
-      category: "traveller",
-      catLabel: "GROUP TRAVELLER",
-      seatsLabel: "10 / 12 / 15 / 16 / 17 / 20 Seater",
-      variants: ["10 Seater", "12 Seater", "15 Seater", "16 Seater", "17 Seater", "20 Seater"],
-      ac: "Heavy-Duty AC",
-      luggage: "Huge Roof + Rear Space",
-      gallery: [
-        "assets/vehicles/gallery/tempo-traveller/front-hills.webp",
-        "assets/vehicles/gallery/tempo-traveller/front-hotel.webp",
-        "assets/vehicles/gallery/tempo-traveller/front-alt.webp",
-        "assets/vehicles/gallery/tempo-traveller/interior-blue.webp",
-        "assets/vehicles/gallery/tempo-traveller/interior-brown.webp",
-        "assets/vehicles/gallery/tempo-traveller/interior-beige.webp"
-      ],
-      img: "assets/vehicles/gallery/tempo-traveller/front-hills.webp",
-      tagline: "Most popular group vehicle for joint families, friends & yatras.",
-      features: ["Pushback Seats", "LED TV & Music System", "Ample Luggage Space", "Ice Box & First Aid"],
-      idealFor: ["Vaishno Devi & Amritsar", "Char Dham Yatra", "Friends Road Trips", "Pilgrimage Tours"]
-    },
-    {
-      id: "minibus",
-      name: "Mini Luxury Bus",
-      category: "bus",
-      catLabel: "MINI COACH",
-      seatsLabel: "18 / 21 / 27 Seater",
-      variants: ["18 Seater", "21 Seater", "27 Seater"],
-      ac: "Roof-Mounted AC",
-      luggage: "20+ Large Bags",
-      gallery: ["front-hills", "front-hotel", "front-road", "interior-brown", "interior-blue", "interior-quilted"].map(name => `assets/vehicles/gallery/mini-luxury-bus/${name}.webp`),
-      img: "assets/vehicles/gallery/mini-luxury-bus/front-hills.webp",
-      tagline: "Agile hill-ready AC mini buses designed for medium-sized groups.",
-      features: ["2x2 Pushback Seats", "Wide Aisle & Headroom", "Mic & Entertainment", "Hill-Expert Driver"],
-      idealFor: ["Char Dham Yatra", "Wedding Baraat", "College Trips", "Joint Family Tours"]
-    },
-    {
-      id: "coach",
-      name: "Large Luxury Coach",
-      category: "bus",
-      catLabel: "LUXURY COACH",
-      seatsLabel: "41 / 45 / 49 Seater",
-      variants: ["41 Seater", "45 Seater", "49 Seater"],
-      ac: "High-Capacity AC",
-      luggage: "Under-Floor Boot",
-      gallery: ["front-hills", "front-hotel", "front-sunset", "interior-tan", "interior-blue", "interior-brown"].map(name => `assets/vehicles/gallery/large-luxury-coach/${name}.webp`),
-      img: "assets/vehicles/gallery/large-luxury-coach/front-hills.webp",
-      tagline: "Full-size air-suspension luxury coaches for large groups & events.",
-      features: ["Air Suspension Ride", "Under-Floor Luggage Bay", "Reclining Luxury Seats", "PA Mic & LED Screens"],
-      idealFor: ["Large Group Tours", "Corporate Events", "Wedding Guests", "All-India Yatras"]
-    },
-    {
-      id: "volvo",
-      name: "Volvo Luxury Coach",
-      category: "bus",
-      catLabel: "VOLVO COACH",
-      seatsLabel: "41 / 45 Seater",
-      variants: ["41 Seater", "45 Seater"],
-      ac: "High-Capacity AC",
-      luggage: "Under-Floor Boot",
-      gallery: ["front-hills", "front-hotel", "interior-blue", "interior-tan"].map(name => `assets/vehicles/gallery/volvo-luxury-coach/${name}.webp`),
-      img: "assets/vehicles/gallery/volvo-luxury-coach/front-hills.webp",
-      tagline: "Luxury coaches for comfortable long-distance group travel.",
-      features: ["Reclining Seats", "Overhead Storage", "Air Conditioning", "Wide Aisle"],
-      idealFor: ["Large Group Tours", "Corporate Events", "Wedding Guests", "All-India Yatras"]
-    }
-  ];
+  const fleetData = visibleVehicles;
 
   const grid = document.getElementById("rfGrid");
   const overlay = document.getElementById("rfModalOverlay");
@@ -1172,19 +669,19 @@ document.addEventListener("DOMContentLoaded", () => {
     grid.innerHTML = list.map(v => `
       <article class="rf-card" data-id="${v.id}">
         <div class="rf-card-top">
-          <span class="rf-cat-pill">${v.catLabel}</span>
-          <h3>${v.name}</h3>
+          <span class="rf-cat-pill">${esc(v.catLabel)}</span>
+          <h3>${esc(v.name)}</h3>
         </div>
         <div class="rf-card-visual">
           ${photoTag(v.img, v.name)}
-          <span class="rf-seat-pill">${v.seatsLabel}</span>
+          <span class="rf-seat-pill">${esc(v.seatsLabel)}</span>
         </div>
         <div class="rf-card-body">
-          <p class="rf-card-desc">${v.tagline}</p>
+          <p class="rf-card-desc">${esc(v.tagline)}</p>
           <div class="rf-mini-tags">
-            <span class="rf-mini-tag">${icon("snow")} ${v.ac}</span>
-            <span class="rf-mini-tag">${icon("bag")} ${v.luggage}</span>
-            ${v.colors ? `<span class="rf-mini-tag">Colors: ${v.colors.join(" / ")}</span>` : ""}
+            <span class="rf-mini-tag">${icon("snow")} ${esc(v.ac)}</span>
+            <span class="rf-mini-tag">${icon("bag")} ${esc(v.luggage)}</span>
+            ${v.colors ? `<span class="rf-mini-tag">Colors: ${esc(v.colors.join(" / "))}</span>` : ""}
           </div>
           <div class="rf-card-footer">
             <span class="rf-rate-badge">✓ Economy Rates</span>
@@ -1217,7 +714,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const gallery = activeVehicle.gallery || [activeVehicle.img];
     const thumbs = document.getElementById("vmGalleryThumbs");
     thumbs.innerHTML = gallery.map((src, index) => `
-      <button type="button" class="rf-gallery-thumb ${index === 0 ? "selected" : ""}" data-src="${src}" aria-label="Show photo ${index + 1} of ${activeVehicle.name}">
+      <button type="button" class="rf-gallery-thumb ${index === 0 ? "selected" : ""}" data-src="${esc(src)}" aria-label="Show photo ${index + 1} of ${esc(activeVehicle.name)}">
         ${photoTag(src, "")}
       </button>
     `).join("");
@@ -1235,7 +732,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Render Clickable Seater Variants
     const varBox = document.getElementById("vmVariants");
     varBox.innerHTML = activeVehicle.variants.map((v, i) => `
-      <button type="button" class="rf-variant-btn ${i === 0 ? "selected" : ""}" data-val="${v}">${v}</button>
+      <button type="button" class="rf-variant-btn ${i === 0 ? "selected" : ""}" data-val="${esc(v)}">${esc(v)}</button>
     `).join("");
 
     varBox.querySelectorAll(".rf-variant-btn").forEach(btn => {
@@ -1250,7 +747,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const colorBox = document.getElementById("vmColors");
     colorBlock.hidden = !activeVehicle.colors;
     colorBox.innerHTML = (activeVehicle.colors || []).map(color => `
-      <button type="button" class="rf-variant-btn ${color === selectedColor ? "selected" : ""}" aria-pressed="${color === selectedColor}" data-color="${color}">${color}</button>
+      <button type="button" class="rf-variant-btn ${color === selectedColor ? "selected" : ""}" aria-pressed="${color === selectedColor}" data-color="${esc(color)}">${esc(color)}</button>
     `).join("");
     colorBox.querySelectorAll("button").forEach(button => {
       button.addEventListener("click", () => {
@@ -1265,11 +762,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Render Features
     document.getElementById("vmFeatures").innerHTML = activeVehicle.features
-      .map(f => `<li>${f}</li>`).join("");
+      .map(f => `<li>${esc(f)}</li>`).join("");
 
     // Render Ideal For Tags
     document.getElementById("vmIdeal").innerHTML = activeVehicle.idealFor
-      .map(t => `<span class="rf-ideal-tag">${t}</span>`).join("");
+      .map(t => `<span class="rf-ideal-tag">${esc(t)}</span>`).join("");
 
     overlay.querySelector(".rf-modal").scrollTop = 0;
     dialogFocus.open(overlay, closeBtn);
