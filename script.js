@@ -9,6 +9,97 @@ const corporateDestinations = [
   "Prayagraj", "Sarnath", "Varanasi", "Vrindavan"
 ];
 
+// Each tour card has its own destination photograph.
+function applyTourCardPhotos(packages) {
+  const localCovers = {
+    "delhi-chandigarh-amritsar-kashmir": "assets/destinations/kashmir-view.jpg",
+    "char-dham": "assets/corporate-banners/chardham-yatra.jpg",
+    "khatu-salasar-jeen-mata": "assets/destinations/khatu-salasar-jeed.jpg"
+  };
+  for (const pkg of packages) {
+    const credit = window.tourCardPhotoCredits?.[pkg.id];
+    const cover = credit ? `assets/tour-card-photos/${credit.file}` : localCovers[pkg.id];
+    if (!cover) continue;
+    pkg.cover = cover;
+    pkg.photos = [cover];
+    pkg.photoCredit = credit || (pkg.id === "char-dham" ? window.corporateBannerCredits?.["Chardham Yatra"] : null);
+    // Older stock clips do not always depict the selected destination.
+    delete pkg.video;
+  }
+}
+
+function renderPhotoCredit(pkg, destination) {
+  const element = document.getElementById("corporateBannerCredit");
+  const credit = pkg.id === "corporate-tours"
+    ? window.corporateBannerCredits?.[destination]
+    : pkg.photoCredit;
+  element.replaceChildren();
+  element.hidden = !credit;
+  if (!credit) return;
+  const makeLink = (url, label) => {
+    const link = document.createElement("a");
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = label;
+    return link;
+  };
+  element.append("Photo: ", makeLink(credit.source, credit.title.replaceAll("_", " ")),
+    ` · ${credit.author || "Wikimedia contributor"} · `);
+  element.append(credit.licenseUrl ? makeLink(credit.licenseUrl, credit.license) : credit.license);
+}
+
+function renderTourMedia(pkg) {
+  const main = document.getElementById("detMediaMain");
+  const thumbs = document.getElementById("detMediaThumbs");
+  const photos = [...new Set([pkg.cover, ...(pkg.photos || [])])].filter(Boolean);
+  const showPhoto = src => {
+    const image = document.createElement("img");
+    image.src = src;
+    image.alt = pkg.title;
+    main.replaceChildren(image);
+  };
+  const showVideo = () => {
+    const video = document.createElement("video");
+    video.src = pkg.video;
+    video.poster = pkg.cover;
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = "none";
+    main.replaceChildren(video);
+  };
+  thumbs.replaceChildren();
+  showPhoto(photos[0]);
+  const addThumb = (label, imageSrc, action) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "rt-mthumb";
+    button.setAttribute("aria-label", label);
+    if (imageSrc) {
+      const image = document.createElement("img");
+      image.src = imageSrc;
+      image.alt = "";
+      button.append(image);
+    } else {
+      button.textContent = "▶ Video";
+    }
+    button.addEventListener("click", () => {
+      thumbs.querySelectorAll(".rt-mthumb").forEach(item => item.classList.remove("active"));
+      button.classList.add("active");
+      action();
+    });
+    thumbs.append(button);
+    return button;
+  };
+  if (photos.length > 1 || pkg.video) {
+    photos.forEach((src, index) => {
+      const button = addThumb(`Photo ${index + 1}`, src, () => showPhoto(src));
+      if (index === 0) button.classList.add("active");
+    });
+    if (pkg.video) addThumb("Play tour video", null, showVideo);
+  }
+}
+
 const additionalTourPackages = [
   {
     id: "corporate-tours", icon: "💼", category: "corporate",
@@ -472,6 +563,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   ];
 
+  applyTourCardPhotos(packagesData);
   const cardsGrid = document.getElementById("rtCardsGrid");
   const overlay = document.getElementById("rtDetailOverlay");
   const closeBtn = document.getElementById("rtCloseDetail");
@@ -530,7 +622,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ...basePackage,
         title: `${chosen} Corporate Tour`,
         cover,
-        photos: [cover, ...basePackage.photos.filter((photo) => photo !== cover)],
+        photos: [cover],
         route: [chosen],
         itinerary: [
           `Arrange group pickup and travel to ${chosen}`,
@@ -547,28 +639,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Render Media Viewer (Video + Photos)
     renderMedia(activePackage);
 
-    const creditElement = document.getElementById("corporateBannerCredit");
-    creditElement.replaceChildren();
-    creditElement.hidden = basePackage.id !== "corporate-tours";
-    if (!creditElement.hidden) {
-      const credit = window.corporateBannerCredits[destinationSelect.value];
-      const source = document.createElement("a");
-      source.href = credit.source;
-      source.target = "_blank";
-      source.rel = "noopener noreferrer";
-      source.textContent = credit.title.replaceAll("_", " ");
-      creditElement.append("Photo: ", source, ` · ${credit.author || "Wikimedia contributor"} · `);
-      if (credit.licenseUrl) {
-        const license = document.createElement("a");
-        license.href = credit.licenseUrl;
-        license.target = "_blank";
-        license.rel = "noopener noreferrer";
-        license.textContent = credit.license;
-        creditElement.append(license);
-      } else {
-        creditElement.append(credit.license);
-      }
-    }
+    renderPhotoCredit(activePackage, destinationSelect.value);
 
     // Render Route Pills
     document.getElementById("detRouteFlow").innerHTML = activePackage.route
@@ -588,43 +659,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderMedia(pkg) {
-    const main = document.getElementById("detMediaMain");
-    const thumbs = document.getElementById("detMediaThumbs");
-
-    const showVideo = () => {
-      main.innerHTML = `<video src="${pkg.video}" muted loop controls playsinline preload="none" poster="${pkg.cover}"></video>`;
-    };
-    const showPhoto = (src) => {
-      main.innerHTML = `<img src="${src}" alt="${pkg.title}" />`;
-    };
-
-    if (!pkg.video) {
-      showPhoto(pkg.cover);
-      thumbs.innerHTML = "";
-      return;
-    }
-    showVideo();
-
-    thumbs.innerHTML = `
-      <div class="rt-mthumb active" data-type="video">
-        <img src="${pkg.cover}" alt="Video preview" />
-        <span class="play-tag">▶ Video</span>
-      </div>
-      ${pkg.photos.map((src, i) => `
-        <div class="rt-mthumb" data-type="photo" data-src="${src}">
-          <img src="${src}" alt="Photo ${i + 1}" />
-        </div>
-      `).join("")}
-    `;
-
-    thumbs.querySelectorAll(".rt-mthumb").forEach(t => {
-      t.addEventListener("click", () => {
-        thumbs.querySelectorAll(".rt-mthumb").forEach(x => x.classList.remove("active"));
-        t.classList.add("active");
-        if (t.dataset.type === "video") showVideo();
-        else showPhoto(t.dataset.src);
-      });
-    });
+    renderTourMedia(pkg);
   }
 
   // 3. Editable Day-by-Day Itinerary
@@ -999,6 +1034,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   ];
 
+  applyTourCardPhotos(packagesData);
   const cardsGrid = document.getElementById("rtCardsGrid");
   const bgLayer = document.getElementById("rtBgLayer");
   const hudNumbers = document.getElementById("rtHudNumbers");
@@ -1097,7 +1133,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ...basePackage,
         title: `${chosen} Corporate Tour`,
         cover,
-        photos: [cover, ...basePackage.photos.filter((photo) => photo !== cover)],
+        photos: [cover],
         route: [chosen],
         itinerary: [
           `Arrange group pickup and travel to ${chosen}`,
@@ -1112,28 +1148,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("bkDuration").value = activePackage.duration;
 
     renderMedia(activePackage);
-    const creditElement = document.getElementById("corporateBannerCredit");
-    creditElement.replaceChildren();
-    creditElement.hidden = basePackage.id !== "corporate-tours";
-    if (!creditElement.hidden) {
-      const credit = window.corporateBannerCredits[destinationSelect.value];
-      const source = document.createElement("a");
-      source.href = credit.source;
-      source.target = "_blank";
-      source.rel = "noopener noreferrer";
-      source.textContent = credit.title.replaceAll("_", " ");
-      creditElement.append("Photo: ", source, ` · ${credit.author || "Wikimedia contributor"} · `);
-      if (credit.licenseUrl) {
-        const license = document.createElement("a");
-        license.href = credit.licenseUrl;
-        license.target = "_blank";
-        license.rel = "noopener noreferrer";
-        license.textContent = credit.license;
-        creditElement.append(license);
-      } else {
-        creditElement.append(credit.license);
-      }
-    }
+    renderPhotoCredit(activePackage, destinationSelect.value);
 
     document.getElementById("detRouteFlow").innerHTML = activePackage.route
       .map((s, i) => `<span class="rt-route-pill">${s}</span>${i < activePackage.route.length - 1 ? '<span class="rt-route-arrow">→</span>' : ''}`)
@@ -1149,36 +1164,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderMedia(pkg) {
-    const main = document.getElementById("detMediaMain");
-    const thumbs = document.getElementById("detMediaThumbs");
-    const showVideo = () => { main.innerHTML = `<video src="${pkg.video}" muted loop controls playsinline preload="none" poster="${pkg.cover}"></video>`; };
-    const showPhoto = (src) => { main.innerHTML = `<img src="${src}" alt="${pkg.title}" />`; };
-
-    if (!pkg.video) {
-      showPhoto(pkg.cover);
-      thumbs.innerHTML = "";
-      return;
-    }
-    showVideo();
-
-    thumbs.innerHTML = `
-      <div class="rt-mthumb active" data-type="video">
-        <img src="${pkg.cover}" alt="Video" /><span class="play-tag">▶ Video</span>
-      </div>
-      ${pkg.photos.map((src, i) => `
-        <div class="rt-mthumb" data-type="photo" data-src="${src}">
-          <img src="${src}" alt="Photo ${i + 1}" />
-        </div>
-      `).join("")}
-    `;
-
-    thumbs.querySelectorAll(".rt-mthumb").forEach(t => {
-      t.addEventListener("click", () => {
-        thumbs.querySelectorAll(".rt-mthumb").forEach(x => x.classList.remove("active"));
-        t.classList.add("active");
-        t.dataset.type === "video" ? showVideo() : showPhoto(t.dataset.src);
-      });
-    });
+    renderTourMedia(pkg);
   }
 
   function renderItinerary(days) {
