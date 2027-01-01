@@ -327,28 +327,43 @@
           <form id="rtBookingForm" class="rt-booking-form">
             <div class="rt-form-row">
               <div class="rt-field">
-                <label for="bkDate">Travel Date</label>
+                <label for="bkDate">Start Date</label>
                 <input type="date" id="bkDate" required />
               </div>
               <div class="rt-field">
-                <label for="bkDuration">Days / Nights</label>
-                <input type="text" id="bkDuration" required />
+                <label for="bkEndDate">End Date</label>
+                <input type="date" id="bkEndDate" required />
               </div>
             </div>
 
             <div class="rt-form-row">
               <div class="rt-field">
+                <label for="bkTime">Pickup Time</label>
+                <input type="time" id="bkTime" required />
+              </div>
+              <div class="rt-field">
                 <label for="bkPersons">Total Persons</label>
                 <input type="number" id="bkPersons" min="1" max="50" value="4" required />
               </div>
-              <div class="rt-field">
-                <label for="bkStayType">Stay Option</label>
-                <select id="bkStayType">
-                  <option value="Vehicle Only (Economy)">Vehicle Only (Economy)</option>
-                  <option value="Vehicle + 3-Star Hotels">Vehicle + 3-Star Hotels</option>
-                  <option value="Vehicle + 4/5-Star Luxury Stay">Vehicle + 4/5-Star Luxury Stay</option>
-                </select>
+            </div>
+
+            <div class="rt-field">
+              <label for="bkDuration">Days / Nights</label>
+              <input type="text" id="bkDuration" required />
+            </div>
+
+            <fieldset class="rt-field rt-stay">
+              <legend>Stay Option</legend>
+              <div class="rt-stay-options">
+                <label><input type="radio" name="bkStay" value="Luxury Stay + Vehicle" checked /><span>Luxury Stay + Vehicle</span></label>
+                <label><input type="radio" name="bkStay" value="Vehicle Only" /><span>Vehicle Only</span></label>
               </div>
+            </fieldset>
+
+            <div class="rt-hotels" id="bkHotels">
+              <h4>Hotel Recommendations</h4>
+              <div id="bkHotelList"></div>
+              <p id="bkHotelNote"></p>
             </div>
 
             <div class="rt-field">
@@ -752,6 +767,7 @@
   <script src="assets/vendor/gsap/gsap.min.js"></script>
   <script src="assets/vendor/gsap/ScrollTrigger.min.js"></script>
   <script src="data/catalogue.js"></script>
+  <script src="data/hotels.js"></script>
   <script src="script.js"></script>
   <script src="animations.js"></script>
 </body>

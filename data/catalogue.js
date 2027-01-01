@@ -823,12 +823,12 @@ window.royyalCatalogue = {
       "ac": "High-Capacity AC",
       "luggage": "Under-Floor Boot",
       "gallery": [
-        "assets/vehicles/gallery/volvo-luxury-coach/front-hills.webp",
         "assets/vehicles/gallery/volvo-luxury-coach/front-hotel.webp",
+        "assets/vehicles/gallery/volvo-luxury-coach/front-hills.webp",
         "assets/vehicles/gallery/volvo-luxury-coach/interior-blue.webp",
         "assets/vehicles/gallery/volvo-luxury-coach/interior-tan.webp"
       ],
-      "img": "assets/vehicles/gallery/volvo-luxury-coach/front-hills.webp",
+      "img": "assets/vehicles/gallery/volvo-luxury-coach/front-hotel.webp",
       "tagline": "Luxury coaches for comfortable long-distance group travel.",
       "features": [
         "Reclining Seats",

@@ -13,6 +13,7 @@ Open `index.html` in a browser or serve this folder with a local static web serv
 - `script.js` – slider, tours, fleet, booking forms (WhatsApp) and reviews
 - `animations.js` – scroll animations (GSAP + ScrollTrigger, bundled in `assets/vendor/gsap/`)
 - `assets/optimized/` – light WebP copies used in cards; after adding photos run `python3 tools/build-optimized-images.py` (needs Pillow)
+- `data/hotels.js` – hotel recommendations for the tour booking form (empty until names are added)
 
 ## Admin panel
 

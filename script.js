@@ -8,6 +8,15 @@ const tourIcons = {
   "🏔️": "mountain", "❄️": "mountain", "🐅": "mountain", "🌊": "mountain", "🏕️": "mountain"
 };
 
+// Dates in the visitor's own time zone, as date fields need them (YYYY-MM-DD)
+function localDate(daysAhead = 0) {
+  const date = new Date();
+  date.setDate(date.getDate() + daysAhead);
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+}
+const niceDate = (value) => new Date(`${value}T12:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+const niceTime = (value) => new Date(`2000-01-01T${value}`).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true });
+
 // Light copy of a local photo (built by tools/build-optimized-images.py)
 const lightPhoto = (src) => /^assets\/(?!media|optimized|uploads)/.test(src)
   ? src.replace(/^assets\//, "assets/optimized/").replace(/\.\w+$/, ".webp")
@@ -40,7 +49,15 @@ function makeCardAccessible(card, label) {
 document.addEventListener("DOMContentLoaded", () => {
   const observer = new IntersectionObserver((entries) => entries.forEach((entry) =>
     entry.target.classList.toggle("is-offscreen", !entry.isIntersecting)));
-  document.querySelectorAll("#destinations, #reviews").forEach((section) => observer.observe(section));
+  document.querySelectorAll("#home, #destinations, #reviews").forEach((section) => observer.observe(section));
+
+  // The light in each section comes up once, when it is first reached
+  const lights = new IntersectionObserver((entries) => entries.forEach((entry) => {
+    if (!entry.isIntersecting) return;
+    entry.target.classList.add("lit");
+    lights.unobserve(entry.target);
+  }), { rootMargin: "0px 0px -25% 0px" });
+  document.querySelectorAll("#home, #destinations, #fleet, #reviews, #feedback, #contact").forEach((section) => lights.observe(section));
 });
 
 // Tells animations.js that a list was drawn again
@@ -519,7 +536,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("detCategory").textContent = `${activePackage.category.toUpperCase()} TOUR • ROYYAL TOURIST`;
     document.getElementById("detTitle").textContent = activePackage.title;
-    document.getElementById("bkDuration").value = activePackage.duration;
+    if (!overlay.classList.contains("open")) startTripForm(activePackage);
+    renderHotels(activePackage.route);
 
     renderMedia(activePackage);
     renderPhotoCredit(activePackage, destinationSelect.value);
@@ -541,6 +559,70 @@ document.addEventListener("DOMContentLoaded", () => {
     overlay.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
   }
+
+  // Trip dates: the end date follows the package length, and changing either
+  // date updates "Days / Nights"
+  const startInput = document.getElementById("bkDate");
+  const endInput = document.getElementById("bkEndDate");
+  const durationInput = document.getElementById("bkDuration");
+  const DAY_MS = 86400000;
+  const addDays = (date, days) => new Date(Date.parse(date) + days * DAY_MS).toISOString().slice(0, 10);
+
+  function startTripForm(pkg) {
+    const days = parseInt(pkg.duration, 10);
+    startInput.min = localDate();
+    startInput.value = localDate(1);
+    endInput.min = startInput.value;
+    endInput.value = days ? addDays(startInput.value, days - 1) : "";
+    durationInput.value = pkg.duration;
+  }
+
+  startInput.addEventListener("change", () => {
+    if (!startInput.value) return;
+    const days = parseInt(durationInput.value, 10);
+    endInput.min = startInput.value;
+    if (days) endInput.value = addDays(startInput.value, days - 1);
+    else if (endInput.value < startInput.value) endInput.value = "";
+  });
+  endInput.addEventListener("change", () => {
+    if (!startInput.value || !endInput.value || endInput.value < startInput.value) return;
+    const nights = Math.round((Date.parse(endInput.value) - Date.parse(startInput.value)) / DAY_MS);
+    durationInput.value = `${nights + 1} Day${nights ? "s" : ""} / ${nights} Night${nights === 1 ? "" : "s"}`;
+  });
+
+  // Hotels for the stops on this route (names live in data/hotels.js)
+  const hotelBox = document.getElementById("bkHotels");
+  const hotelList = document.getElementById("bkHotelList");
+  const hotelNote = document.getElementById("bkHotelNote");
+  const stayType = () => document.querySelector('input[name="bkStay"]:checked').value;
+  const wantsHotel = () => stayType().startsWith("Luxury Stay");
+
+  function renderHotels(route) {
+    const stops = [...new Set(route)].filter((stop) => window.royyalHotels?.[stop]?.length);
+    hotelList.innerHTML = stops.map((stop) => `
+      <div class="rt-hotel-stop" role="group" aria-label="${esc(stop)}">
+        <strong>${esc(stop)}</strong>
+        ${window.royyalHotels[stop].map((hotel) => `<button type="button" class="rt-hotel" aria-pressed="false" data-hotel="${esc(hotel)}" data-stop="${esc(stop)}">${esc(hotel)}</button>`).join("")}
+      </div>
+    `).join("");
+    hotelNote.textContent = stops.length
+      ? "Tap a hotel you like. Our team will confirm availability and price with you."
+      : "Our team will recommend hotels for your trip on WhatsApp.";
+    hotelBox.hidden = !wantsHotel();
+  }
+
+  // One pick per stop; tapping it again clears it
+  hotelList.addEventListener("click", (e) => {
+    const picked = e.target.closest(".rt-hotel");
+    if (!picked) return;
+    const turnOn = picked.getAttribute("aria-pressed") !== "true";
+    picked.parentElement.querySelectorAll(".rt-hotel").forEach((b) => b.setAttribute("aria-pressed", String(turnOn && b === picked)));
+  });
+  document.querySelectorAll('input[name="bkStay"]').forEach((radio) =>
+    radio.addEventListener("change", () => { hotelBox.hidden = !wantsHotel(); }));
+
+  const pickedHotels = () => [...hotelList.querySelectorAll('[aria-pressed="true"]')]
+    .map((b) => `${b.dataset.stop}: ${b.dataset.hotel}`).join("; ");
 
   function renderMedia(pkg) {
     renderTourMedia(pkg);
@@ -611,10 +693,13 @@ document.addEventListener("DOMContentLoaded", () => {
       `*TOUR DETAILS*\n` +
       `• Package: ${activePackage.title}\n` +
       `• Duration: ${document.getElementById("bkDuration").value}\n` +
-      `• Travel date: ${document.getElementById("bkDate").value}\n` +
+      `• Start date: ${niceDate(startInput.value)}\n` +
+      `• End date: ${niceDate(endInput.value)}\n` +
+      `• Pickup time: ${niceTime(document.getElementById("bkTime").value)}\n` +
       `• Travellers: ${document.getElementById("bkPersons").value}\n` +
       `• Vehicle: ${selectedFleet.name} (${selectedFleet.seats})\n` +
-      `• Stay preference: ${document.getElementById("bkStayType").value}\n` +
+      `• Stay preference: ${stayType()}\n` +
+      (wantsHotel() ? `• Hotel preference: ${pickedHotels() || "Please recommend"}\n` : "") +
       `• Pickup location: ${document.getElementById("bkPickup").value}\n\n` +
       `*CUSTOMER DETAILS*\n` +
       `• Name: ${document.getElementById("bkName").value}\n` +
@@ -647,7 +732,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  document.getElementById("bkDate").value = new Date(Date.now() + 86400000).toISOString().split("T")[0];
   renderCards();
 });
 
@@ -843,7 +927,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Default Date = Tomorrow
-  document.getElementById("vbDate").value = new Date(Date.now() + 86400000).toISOString().split("T")[0];
+  document.getElementById("vbDate").value = localDate(1);
 
   renderFleet();
 });
