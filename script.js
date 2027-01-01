@@ -1,3 +1,66 @@
+// Small shared helpers -------------------------------------------------------
+const icon = (name) => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+
+// Line icon for each tour's symbol in the data below
+const tourIcons = {
+  "💼": "briefcase", "💞": "heart", "🏰": "fort",
+  "🛕": "temple", "🙏": "temple", "🕊️": "temple",
+  "🏔️": "mountain", "❄️": "mountain", "🐅": "mountain", "🌊": "mountain", "🏕️": "mountain"
+};
+
+// Light copy of a local photo (built by tools/build-optimized-images.py)
+const lightPhoto = (src) => /^assets\/(?!media|optimized)/.test(src)
+  ? src.replace(/^assets\//, "assets/optimized/").replace(/\.\w+$/, ".webp")
+  : src;
+
+// If a light copy is missing, fall back to the original photo once
+document.addEventListener("error", (e) => {
+  const original = e.target.dataset?.original;
+  if (!original) return;
+  delete e.target.dataset.original;
+  e.target.src = original;
+}, true);
+
+const photoTag = (src, alt, extra = "") =>
+  `<img src="${lightPhoto(src)}" data-original="${src}" alt="${alt}" loading="lazy" decoding="async" ${extra}/>`;
+
+// Cards open on click; let the keyboard do the same
+function makeCardAccessible(card, label) {
+  card.tabIndex = 0;
+  card.setAttribute("role", "button");
+  card.setAttribute("aria-label", label);
+  card.addEventListener("keydown", (e) => {
+    if (e.target !== card || (e.key !== "Enter" && e.key !== " ")) return;
+    e.preventDefault();
+    card.click();
+  });
+}
+
+// Tells animations.js that a list was drawn again
+const announceRender = (element) =>
+  document.dispatchEvent(new CustomEvent("royyal:rendered", { detail: element }));
+
+// Move focus into a dialog, keep Tab inside it, and give focus back on close
+const dialogFocus = {
+  opener: null,
+  open(overlay, closeButton) {
+    if (!overlay.contains(document.activeElement)) this.opener = document.activeElement;
+    requestAnimationFrame(() => closeButton.focus({ preventScroll: true }));
+    overlay.onkeydown = (e) => {
+      if (e.key !== "Tab") return;
+      const items = [...overlay.querySelectorAll("a[href],button,input,select,textarea")].filter((el) => el.offsetParent);
+      const edge = e.shiftKey ? items[0] : items[items.length - 1];
+      if (document.activeElement !== edge) return;
+      e.preventDefault();
+      (e.shiftKey ? items[items.length - 1] : items[0]).focus();
+    };
+  },
+  close() {
+    this.opener?.focus({ preventScroll: true });
+    this.opener = null;
+  }
+};
+
 const corporateDestinations = [
   "North India", "Delhi", "Himachal Pradesh", "Chandrataal", "Dalhousie",
   "Dharamshala", "Kaza", "Manali", "Shimla", "Spiti Valley", "Kashmir",
@@ -77,7 +140,8 @@ function renderTourMedia(pkg) {
     button.setAttribute("aria-label", label);
     if (imageSrc) {
       const image = document.createElement("img");
-      image.src = imageSrc;
+      image.src = lightPhoto(imageSrc);
+      image.dataset.original = imageSrc;
       image.alt = "";
       button.append(image);
     } else {
@@ -175,13 +239,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const navLinks = document.getElementById("navLinks");
 
   // 1. Scroll-Shrink Glassmorphism Effect
-  window.addEventListener("scroll", () => {
-    if (window.scrollY > 40) {
-      header.classList.add("scrolled");
-    } else {
-      header.classList.remove("scrolled");
-    }
-  });
+  const updateHeader = () => header.classList.toggle("scrolled", window.scrollY > 40);
+  window.addEventListener("scroll", updateHeader, { passive: true });
+  updateHeader();
 
   // 2. Mobile Hamburger Menu Toggle
   menuToggle.addEventListener("click", (e) => {
@@ -207,6 +267,18 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // 4. Highlight the section being viewed
+  const sectionLinks = new Map(["home", "destinations", "fleet", "reviews"].map((id) =>
+    [document.getElementById(id), document.querySelector(`.nav-links a[href="#${id}"]`)]));
+  const sectionObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      document.querySelectorAll(".nav-links > li > a").forEach((a) => a.classList.remove("active"));
+      sectionLinks.get(entry.target).classList.add("active");
+    });
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  sectionLinks.forEach((_, section) => sectionObserver.observe(section));
+
   // 5. Close Menus When Clicking Outside
   document.addEventListener("click", (e) => {
     if (!header.contains(e.target)) {
@@ -219,87 +291,35 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 document.addEventListener("DOMContentLoaded", () => {
-  const revealTargets = [
-    ".rt-top-bar", ".rt-poster-card", ".rt-bottom-hud", ".rf-header", ".rf-card",
-    ".rx-head", ".rx-review-card", ".rx-feedback-box", ".rx-fcol", ".rx-footer-bottom"
-  ].join(",");
-
-  if (!("IntersectionObserver" in window)) {
-    document.querySelectorAll(revealTargets).forEach((element) => element.classList.add("is-visible"));
-    return;
-  }
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add("is-visible");
-      observer.unobserve(entry.target);
-    });
-  }, { threshold: 0.12, rootMargin: "0px 0px -36px 0px" });
-
-  const observeRevealElements = (root) => {
-    const elements = [];
-    if (root instanceof Element && root.matches(revealTargets)) elements.push(root);
-    if (root.querySelectorAll) elements.push(...root.querySelectorAll(revealTargets));
-
-    elements.forEach((element, index) => {
-      if (element.classList.contains("scroll-reveal")) return;
-      element.classList.add("scroll-reveal");
-      element.style.setProperty("--reveal-delay", `${Math.min(index % 5, 4) * 70}ms`);
-      observer.observe(element);
-    });
-  };
-
-  observeRevealElements(document);
-
-  const dynamicContentObserver = new MutationObserver((mutations) => {
-    mutations.forEach((mutation) => {
-      mutation.addedNodes.forEach((node) => {
-        if (node.nodeType === Node.ELEMENT_NODE) observeRevealElements(node);
-      });
-    });
-  });
-  dynamicContentObserver.observe(document.body, { childList: true, subtree: true });
-
-});
-document.addEventListener("DOMContentLoaded", () => {
   const slider = document.getElementById("fkSlider");
   const track = document.getElementById("fkTrack");
   const jaipurSlide = track?.querySelector('source[data-src="assets/media/jaipur.mp4"]')?.closest(".fk-slide");
   if (jaipurSlide) track.prepend(jaipurSlide);
-  const slides = document.querySelectorAll(".fk-slide");
-  const prevBtn = document.getElementById("fkPrev");
-  const nextBtn = document.getElementById("fkNext");
+  const slides = [...document.querySelectorAll(".fk-slide")];
   const dotsContainer = document.getElementById("fkDots");
-
   if (!slides.length) return;
 
-  let currentIndex = 0;
-  const AUTO_PLAY_MS = 15000; // Give each slide a 15-second window
-  let autoPlayInterval = null;
+  const TRANSITION_MS = 1300; // Keep in step with --slide-time in style.css
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const useHeroVideo = !prefersReducedMotion;
+  let currentIndex = -1;
+  const leaveTimers = new Map();
 
-  // 1. Create Pagination Dots Automatically
-  slides.forEach((_, idx) => {
+  // 1. Indicators. The active one fills over 15 seconds (see fkProgress in style.css).
+  const dots = slides.map((_, idx) => {
     const dot = document.createElement("button");
-    dot.className = "fk-dot" + (idx === 0 ? " active" : "");
+    dot.type = "button";
+    dot.className = "fk-dot";
     dot.setAttribute("aria-label", `Go to slide ${idx + 1}`);
-    dot.addEventListener("click", () => {
-      goToSlide(idx);
-      resetTimer();
-    });
+    dot.addEventListener("click", () => goToSlide(idx));
     dotsContainer.appendChild(dot);
+    return dot;
   });
 
-  const dots = document.querySelectorAll(".fk-dot");
-
+  // 2. Stop each clip at its final second instead of looping
   slides.forEach((slide) => {
     const video = slide.querySelector(".fk-video");
-    if (!video) return;
-    const clipSeconds = Number(video.dataset.clipSeconds);
+    const clipSeconds = Number(video?.dataset.clipSeconds);
     if (!clipSeconds) return;
-
     video.addEventListener("timeupdate", () => {
       if (video.currentTime < clipSeconds) return;
       video.pause();
@@ -307,483 +327,93 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // 2. Slide Horizontal Track & Play Only Active Video
-  function goToSlide(index) {
-    currentIndex = (index + slides.length) % slides.length;
-    track.style.transform = `translateX(-${currentIndex * 100}%)`;
+  function playVideo(slide) {
+    const video = slide.querySelector(".fk-video");
+    if (!video || prefersReducedMotion) return;
+    const source = video.querySelector("source[data-src]");
+    if (source && !source.getAttribute("src")) {
+      source.setAttribute("src", source.dataset.src);
+      video.load();
+    }
+    if (document.visibilityState === "visible") video.play().catch(() => {});
+  }
 
-    slides.forEach((slide, i) => {
-      const video = slide.querySelector(".fk-video");
-      const isActive = i === currentIndex;
-      slide.classList.toggle("active", isActive);
+  function unloadVideo(slide) {
+    const video = slide.querySelector(".fk-video");
+    if (!video) return;
+    video.pause();
+    const source = video.querySelector("source[src]");
+    if (!source) return;
+    source.removeAttribute("src");
+    video.load();
+  }
 
-      if (video) {
-        if (isActive && useHeroVideo) {
-          const source = video.querySelector("source[data-src]");
-          if (source && !source.getAttribute("src")) {
-            source.setAttribute("src", source.dataset.src);
-            video.load();
-          }
-          if (document.visibilityState === "visible") {
-            video.play().catch(() => {});
-          }
-        } else {
-          video.pause();
-          const source = video.querySelector("source[src]");
-          if (source) {
-            source.removeAttribute("src");
-            video.load();
-          }
-        }
-      }
-    });
+  // 3. Cross-fade to a slide; only the visible slide keeps its video loaded
+  function goToSlide(index, direction = index >= currentIndex ? 1 : -1) {
+    const nextIndex = (index + slides.length) % slides.length;
+    if (nextIndex === currentIndex) return;
+    const previous = slides[currentIndex];
+    const next = slides[nextIndex];
+    currentIndex = nextIndex;
+    slider.style.setProperty("--dir", direction);
 
+    slides.forEach((slide) => slide.classList.remove("leaving"));
+    if (previous) {
+      previous.classList.replace("active", "leaving");
+      leaveTimers.set(previous, setTimeout(() => {
+        previous.classList.remove("leaving");
+        unloadVideo(previous);
+      }, TRANSITION_MS));
+    }
+    clearTimeout(leaveTimers.get(next));
+    next.classList.add("active");
+    playVideo(next);
     dots.forEach((dot, i) => {
       dot.classList.toggle("active", i === currentIndex);
+      dot.setAttribute("aria-current", String(i === currentIndex));
     });
   }
 
-  // 3. Auto-Play Controls (Pauses on Hover like Flipkart)
-  function startTimer() {
-    clearInterval(autoPlayInterval);
-    if (prefersReducedMotion || document.visibilityState !== "visible") return;
-    autoPlayInterval = setInterval(() => {
-      goToSlide(currentIndex + 1);
-    }, AUTO_PLAY_MS);
-  }
+  // 4. Autoplay: move on when the active indicator is full
+  dotsContainer.addEventListener("animationend", (e) => {
+    if (e.animationName === "fkProgress") goToSlide(currentIndex + 1, 1);
+  });
 
-  function resetTimer() {
-    clearInterval(autoPlayInterval);
-    startTimer();
-  }
-
-  slider.addEventListener("mouseenter", () => clearInterval(autoPlayInterval));
-  slider.addEventListener("mouseleave", () => resetTimer());
-
+  // Pause while the visitor is on a slide button or control
+  const pauseReasons = new Set();
+  const setPaused = (reason, on) => {
+    pauseReasons[on ? "add" : "delete"](reason);
+    slider.classList.toggle("is-paused", pauseReasons.size > 0);
+  };
+  slider.addEventListener("mouseover", (e) => setPaused("hover", Boolean(e.target.closest(".fk-btn, .fk-nav"))));
+  slider.addEventListener("mouseleave", () => setPaused("hover", false));
+  slider.addEventListener("focusin", (e) => setPaused("focus", e.target.matches(":focus-visible")));
+  slider.addEventListener("focusout", () => setPaused("focus", false));
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") {
-      clearInterval(autoPlayInterval);
-      slides.forEach((slide) => slide.querySelector(".fk-video")?.pause());
-      return;
-    }
-    const activeVideo = slides[currentIndex]?.querySelector(".fk-video");
-    if (useHeroVideo) activeVideo?.play().catch(() => {});
-    startTimer();
+    const hidden = document.visibilityState === "hidden";
+    setPaused("hidden", hidden);
+    if (hidden) slides[currentIndex].querySelector(".fk-video")?.pause();
+    else playVideo(slides[currentIndex]);
   });
 
-  // 4. Arrow Button Clicks
-  prevBtn.addEventListener("click", () => {
-    goToSlide(currentIndex - 1);
-    resetTimer();
-  });
+  // 5. Arrows and touch swipe
+  document.getElementById("fkPrev").addEventListener("click", () => goToSlide(currentIndex - 1, -1));
+  document.getElementById("fkNext").addEventListener("click", () => goToSlide(currentIndex + 1, 1));
 
-  nextBtn.addEventListener("click", () => {
-    goToSlide(currentIndex + 1);
-    resetTimer();
-  });
-
-  // 5. Mobile Touch Swipe Support
   let startX = 0;
+  let startY = 0;
   slider.addEventListener("touchstart", (e) => {
-    startX = e.changedTouches[0].screenX;
-    clearInterval(autoPlayInterval);
+    startX = e.changedTouches[0].clientX;
+    startY = e.changedTouches[0].clientY;
   }, { passive: true });
-
   slider.addEventListener("touchend", (e) => {
-    const diff = e.changedTouches[0].screenX - startX;
-    if (Math.abs(diff) > 45) {
-      goToSlide(diff < 0 ? currentIndex + 1 : currentIndex - 1);
-    }
-    resetTimer();
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy)) return;
+    goToSlide(currentIndex + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
   }, { passive: true });
 
-  // Initialize
   goToSlide(0);
-  startTimer();
-});
-
-document.addEventListener("DOMContentLoaded", () => {
-  // Royyal Tourist Complete Fleet (From Your Posters)
-  const royyalFleets = [
-    { id: "dzire", name: "Maruti Swift Dzire", seats: "4+1 Seater", img: "assets/vehicles/gallery/dzire-tour-s/dzire-front-blue-banner.jpg" },
-    { id: "etios", name: "Toyota Etios", seats: "4+1 Seater", img: "assets/vehicles/gallery/toyota-etios/front-hills.webp" },
-    { id: "aura", name: "Hyundai Aura", seats: "4+1 Seater", img: "assets/vehicles/gallery/hyundai-aura/front-hills.webp" },
-    { id: "ertiga", name: "Maruti Ertiga", seats: "6+1 Seater", img: "assets/vehicles/gallery/ertiga-6plus1-new/front.webp" },
-    { id: "crysta", name: "Toyota Innova Crysta", seats: "6+1 & 7+1 Seater", img: "assets/vehicles/gallery/innova-crysta-webp/front-hills.webp" },
-    { id: "hycross", name: "Toyota Innova Hycross", seats: "6+1 Seater", img: "assets/vehicles/gallery/innova-hycross/front.webp" },
-    { id: "urbania", name: "Force Urbania", seats: "10+1 / 12+1 / 16+1 Seater", img: "assets/vehicles/gallery/force-urbania/front-hills.webp" },
-    { id: "traveller", name: "Tempo Traveller", seats: "10 / 12 / 15 / 16 / 17 / 20 Seater", img: "assets/vehicles/gallery/tempo-traveller/front-hills.webp" },
-    { id: "minibus", name: "Mini Luxury Bus", seats: "18 / 21 / 27 Seater", img: "assets/vehicles/gallery/mini-luxury-bus/front-hills.webp" },
-    { id: "coach", name: "Large Luxury Coach", seats: "41 / 45 / 49 Seater", img: "assets/vehicles/gallery/large-luxury-coach/front-hills.webp" },
-    { id: "volvo", name: "Volvo Luxury Coach", seats: "41 / 45 Seater", img: "assets/vehicles/gallery/volvo-luxury-coach/front-hills.webp" }
-  ];
-
-  // Royyal Tourist Packages Data (Extracted from Your 10 Posters)
-  const packagesData = [
-    ...additionalTourPackages,
-    {
-      id: "mathura-agra",
-      title: "Mathura - Vrindavan - Gokul - Barsana & Agra",
-      category: "spiritual",
-      duration: "3 Days / 2 Nights",
-      cover: "assets/tour-banners/mathura-tour.jpg",
-      video: "https://assets.mixkit.co/videos/preview/mixkit-taj-mahal-in-india-43020-large.mp4",
-      photos: [
-        "assets/tour-banners/mathura-tour.jpg"
-      ],
-      route: ["New Delhi", "Mathura", "Vrindavan", "Gokul", "Barsana", "Agra", "New Delhi"],
-      itinerary: [
-        "Delhi to Mathura (Shri Krishna Janmabhoomi) & Gokul Darshan",
-        "Vrindavan (Banke Bihari, Prem Mandir) & Barsana (Radha Rani Temple)",
-        "Agra (Taj Mahal, Agra Fort) & Evening Return to Delhi"
-      ]
-    },
-    {
-      id: "golden-triangle",
-      title: "Golden Triangle: Delhi - Agra - Jaipur",
-      category: "heritage",
-      duration: "5 Days / 4 Nights",
-      cover: "https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=900&q=80",
-      video: "https://assets.mixkit.co/videos/preview/mixkit-aerial-view-of-a-palace-in-india-43018-large.mp4",
-      photos: [
-        "https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=900&q=80",
-        "https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=900&q=80"
-      ],
-      route: ["Delhi", "Mathura-Vrindavan", "Agra", "Jaipur", "Delhi"],
-      itinerary: [
-        "Delhi Sightseeing: India Gate, Qutub Minar, Lotus Temple, Red Fort",
-        "Delhi to Agra via Mathura-Vrindavan Darshan",
-        "Agra: Taj Mahal Sunrise, Agra Fort & Mehtab Bagh -> Drive to Jaipur",
-        "Jaipur: Amber Fort, Hawa Mahal, City Palace & Jantar Mantar",
-        "Jaipur Local Market & Return Drop to New Delhi"
-      ]
-    },
-    {
-      id: "amritsar-vaishnodevi",
-      title: "Amritsar, Vaishno Devi & Shivkhodi Trip",
-      category: "spiritual",
-      duration: "5 Days / 4 Nights",
-      cover: "https://images.unsplash.com/photo-1514222134-b57cbb8ce073?auto=format&fit=crop&w=900&q=80",
-      video: "https://assets.mixkit.co/videos/preview/mixkit-snowy-mountains-under-a-blue-sky-42882-large.mp4",
-      photos: [
-        "https://images.unsplash.com/photo-1514222134-b57cbb8ce073?auto=format&fit=crop&w=900&q=80",
-        "https://images.unsplash.com/photo-1588096344356-9b497caeeb64?auto=format&fit=crop&w=900&q=80"
-      ],
-      route: ["New Delhi", "Amritsar", "Katra (Vaishno Devi)", "Shivkhodi", "New Delhi"],
-      itinerary: [
-        "Delhi to Amritsar — Golden Temple & Wagah Border Evening",
-        "Amritsar to Katra Base Camp Stay",
-        "Maa Vaishno Devi Bhawan Darshan & Overnight Katra",
-        "Shivkhodi Holy Cave Darshan & Local Sightseeing",
-        "Katra to New Delhi Comfortable Return"
-      ]
-    },
-    {
-      id: "shimla-manali",
-      title: "Shimla - Kufri - Kullu - Manali Tour",
-      category: "hills",
-      duration: "6 Days / 5 Nights",
-      cover: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=900&q=80",
-      video: "https://assets.mixkit.co/videos/preview/mixkit-snowy-mountains-under-a-blue-sky-42882-large.mp4",
-      photos: [
-        "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=900&q=80",
-        "https://images.unsplash.com/photo-1597074866923-dc0589150358?auto=format&fit=crop&w=900&q=80"
-      ],
-      route: ["Delhi", "Chandigarh", "Shimla", "Kufri", "Kullu", "Manali", "Delhi"],
-      itinerary: [
-        "Delhi to Shimla via Chandigarh — Mall Road & Ridge",
-        "Shimla & Kufri Snow Point Sightseeing",
-        "Shimla to Manali via Kullu Valley & Shawl Factory",
-        "Manali Local: Hadimba Temple, Vashisht & Mall Road",
-        "Solang Valley / Atal Tunnel Snow Adventure",
-        "Manali to New Delhi Return Drop"
-      ]
-    },
-    {
-      id: "uttarakhand-nainital",
-      title: "Jim Corbett, Nainital & Kainchi Dham",
-      category: "hills",
-      duration: "4 Days / 3 Nights",
-      cover: "https://images.unsplash.com/photo-1610715936287-6c2ad208cdbf?auto=format&fit=crop&w=900&q=80",
-      video: "https://assets.mixkit.co/videos/preview/mixkit-waterfall-in-forest-2213-large.mp4",
-      photos: [
-        "https://images.unsplash.com/photo-1610715936287-6c2ad208cdbf?auto=format&fit=crop&w=900&q=80",
-        "https://images.unsplash.com/photo-1561731216-c3a4d99437d5?auto=format&fit=crop&w=900&q=80"
-      ],
-      route: ["Delhi", "Jim Corbett", "Nainital", "Bhimtal", "Bhowali", "Kainchi Dham", "Delhi"],
-      itinerary: [
-        "Delhi to Jim Corbett — Jungle Safari & Resort Stay",
-        "Jim Corbett to Nainital — Naini Lake Boating & Mall Road",
-        "Bhimtal, Bhowali & Neem Karoli Baba (Kainchi Dham) Darshan",
-        "Nainital Morning View & Return to New Delhi"
-      ]
-    },
-    {
-      id: "char-dham",
-      title: "Sacred Char Dham Yatra",
-      category: "spiritual",
-      duration: "12 Days / 11 Nights",
-      cover: "https://images.unsplash.com/photo-1612438214708-f428a707dd4e?auto=format&fit=crop&w=900&q=80",
-      video: "https://assets.mixkit.co/videos/preview/mixkit-snowy-mountains-under-a-blue-sky-42882-large.mp4",
-      photos: [
-        "https://images.unsplash.com/photo-1612438214708-f428a707dd4e?auto=format&fit=crop&w=900&q=80",
-        "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=900&q=80"
-      ],
-      route: ["New Delhi", "Haridwar", "Yamunotri", "Gangotri", "Kedarnath", "Badrinath", "New Delhi"],
-      itinerary: [
-        "Day 1-3: Delhi -> Haridwar -> Barkot -> Yamunotri Dham Darshan",
-        "Day 4-5: Uttarkashi -> Gangotri Dham Darshan",
-        "Day 6-8: Guptkashi -> Kedarnath Dham Trek / Helicopter",
-        "Day 9-10: Pipalkoti -> Badrinath Dham & Mana Village",
-        "Day 11-12: Rudraprayag -> Rishikesh -> New Delhi Drop"
-      ]
-    },
-    {
-      id: "mussoorie-rishikesh",
-      title: "Himalayan Adventure: Mussoorie - Kanatal - Rishikesh",
-      category: "hills",
-      duration: "8 Days / 7 Nights",
-      cover: "https://images.unsplash.com/photo-1596021688656-35fdc9ed0274?auto=format&fit=crop&w=900&q=80",
-      video: "https://assets.mixkit.co/videos/preview/mixkit-waterfall-in-forest-2213-large.mp4",
-      photos: [
-        "https://images.unsplash.com/photo-1596021688656-35fdc9ed0274?auto=format&fit=crop&w=900&q=80",
-        "https://images.unsplash.com/photo-1609766857041-ed402ea8069a?auto=format&fit=crop&w=900&q=80"
-      ],
-      route: ["Delhi", "Sahastradhara", "Mussoorie", "Dhanaulti", "Kanatal", "Rishikesh", "Haridwar", "Delhi"],
-      itinerary: [
-        "Delhi to Mussoorie (via Sahastradhara Waterfalls & Caves)",
-        "Mussoorie Local: Mall Road, Kempty Falls & Gun Hill",
-        "Mussoorie to Kanatal via Dhanaulti Eco Park",
-        "Kanatal Stay — Himalayan Views & Campfire",
-        "Kanatal to Rishikesh — Evening Ganga Aarti",
-        "Rishikesh Local: River Rafting, Laxman Jhula & Yoga",
-        "Rishikesh to Haridwar (Har Ki Pauri Aarti, Mansa Devi)",
-        "Haridwar to New Delhi Drop"
-      ]
-    }
-  ];
-
-  applyTourCardPhotos(packagesData);
-  const cardsGrid = document.getElementById("rtCardsGrid");
-  const overlay = document.getElementById("rtDetailOverlay");
-  const closeBtn = document.getElementById("rtCloseDetail");
-  let activePackage = null;
-  let selectedFleet = royyalFleets[2]; // Default: Innova Crysta
-
-  // 1. Render Destination Cards
-  function renderCards(filter = "all") {
-    const list = filter === "all" ? packagesData : packagesData.filter(p => p.category === filter);
-    cardsGrid.innerHTML = list.map(pkg => `
-      <article class="rt-card" data-id="${pkg.id}">
-        <div class="rt-card-img">
-          <img src="${pkg.cover}" alt="${pkg.title}" loading="lazy" />
-          <span class="rt-card-cat">${pkg.category.toUpperCase()}</span>
-          <span class="rt-card-days">${pkg.duration}</span>
-        </div>
-        <div class="rt-card-body">
-          <h3>${pkg.title}</h3>
-          <p class="rt-card-route">📍 ${pkg.route.join(" → ")}</p>
-          <div class="rt-card-fleets">🚘 9 vehicle options • Cars, vans & buses</div>
-          <div class="rt-card-footer">
-            <span class="rt-tap-hint">Tap to view video & edit trip</span>
-            <button type="button" class="rt-open-btn">Customize →</button>
-          </div>
-        </div>
-      </article>
-    `).join("");
-
-    document.querySelectorAll(".rt-card").forEach(card => {
-      card.addEventListener("click", () => openDetail(card.dataset.id));
-    });
-  }
-
-  // 2. Open Expandable Detail & Customizer Section
-  function openDetail(pkgId, destination = "North India") {
-    const basePackage = packagesData.find(p => p.id === pkgId);
-    if (!basePackage) return;
-
-    const destinationCard = document.getElementById("corporateDestinationCard");
-    const destinationSelect = document.getElementById("corporateDestination");
-    destinationCard.hidden = basePackage.id !== "corporate-tours";
-    activePackage = basePackage;
-    if (basePackage.id === "corporate-tours") {
-      const chosen = corporateDestinations.includes(destination) ? destination : "North India";
-      destinationSelect.replaceChildren(...corporateDestinations.map(name => {
-        const option = document.createElement("option");
-        option.value = name;
-        option.textContent = `${name} Tour Packages`;
-        return option;
-      }));
-      destinationSelect.value = chosen;
-      destinationSelect.onchange = () => openDetail("corporate-tours", destinationSelect.value);
-      const banner = window.corporateBannerCredits[chosen];
-      const cover = `assets/corporate-banners/${banner.file}`;
-      activePackage = {
-        ...basePackage,
-        title: `${chosen} Corporate Tour`,
-        cover,
-        photos: [cover],
-        route: [chosen],
-        itinerary: [
-          `Arrange group pickup and travel to ${chosen}`,
-          `Plan sightseeing and corporate activities in ${chosen}`,
-          "Arrange the return journey"
-        ]
-      };
-    }
-
-    document.getElementById("detCategory").textContent = `${activePackage.category.toUpperCase()} TOUR • ROYYAL TOURIST`;
-    document.getElementById("detTitle").textContent = activePackage.title;
-    document.getElementById("bkDuration").value = activePackage.duration;
-
-    // Render Media Viewer (Video + Photos)
-    renderMedia(activePackage);
-
-    renderPhotoCredit(activePackage, destinationSelect.value);
-
-    // Render Route Pills
-    document.getElementById("detRouteFlow").innerHTML = activePackage.route
-      .map((stop, i) => `<span class="rt-route-pill">${stop}</span>${i < activePackage.route.length - 1 ? '<span class="rt-route-arrow">→</span>' : ''}`)
-      .join("");
-
-    // Render Editable Day-by-Day Itinerary
-    renderTourHighlights(activePackage);
-    renderItinerary([...activePackage.itinerary]);
-
-    // Render Fleet Selector
-    renderFleets();
-
-    overlay.classList.add("open");
-    overlay.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-  }
-
-  function renderMedia(pkg) {
-    renderTourMedia(pkg);
-  }
-
-  // 3. Editable Day-by-Day Itinerary
-  function renderItinerary(days) {
-    const container = document.getElementById("detItineraryList");
-    container.innerHTML = days.map((text, idx) => `
-      <div class="rt-day-item">
-        <span class="rt-day-badge">Day ${idx + 1}</span>
-        <input type="text" class="rt-day-input" value="${text}" />
-        <button type="button" class="rt-day-del" title="Remove Day">✕</button>
-      </div>
-    `).join("");
-
-    container.querySelectorAll(".rt-day-del").forEach(btn => {
-      btn.addEventListener("click", () => {
-        btn.parentElement.remove();
-        renumberDays();
-      });
-    });
-  }
-
-  function renumberDays() {
-    document.querySelectorAll("#detItineraryList .rt-day-badge").forEach((b, i) => {
-      b.textContent = `Day ${i + 1}`;
-    });
-  }
-
-  document.getElementById("addCustomStopBtn").addEventListener("click", () => {
-    const container = document.getElementById("detItineraryList");
-    const count = container.children.length + 1;
-    const div = document.createElement("div");
-    div.className = "rt-day-item";
-    div.innerHTML = `
-      <span class="rt-day-badge">Day ${count}</span>
-      <input type="text" class="rt-day-input" placeholder="Enter custom stop or stay..." />
-      <button type="button" class="rt-day-del" title="Remove Day">✕</button>
-    `;
-    div.querySelector(".rt-day-del").addEventListener("click", () => {
-      div.remove();
-      renumberDays();
-    });
-    container.appendChild(div);
-    div.querySelector("input").focus();
-  });
-
-  // 4. Fleet Selection
-  function renderFleets() {
-    const grid = document.getElementById("detFleetGrid");
-    grid.innerHTML = royyalFleets.map(f => `
-      <button type="button" class="rt-fleet-card ${f.id === selectedFleet.id ? "selected" : ""}" data-fid="${f.id}">
-        <img src="${f.img}" alt="" loading="lazy" />
-        <span class="rt-fleet-copy"><span class="rt-fleet-name">${f.name}</span>
-        <span class="rt-fleet-seats">${f.seats}</span></span>
-      </button>
-    `).join("");
-
-    document.getElementById("sumVehicle").textContent = `${selectedFleet.name} (${selectedFleet.seats})`;
-
-    grid.querySelectorAll(".rt-fleet-card").forEach(card => {
-      card.addEventListener("click", () => {
-        selectedFleet = royyalFleets.find(f => f.id === card.dataset.fid);
-        renderFleets();
-      });
-    });
-  }
-
-  // 5. Submit Customized Booking Directly to Royyal Tourist WhatsApp
-  document.getElementById("rtBookingForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const customDays = Array.from(document.querySelectorAll("#detItineraryList .rt-day-input"))
-      .map((inp, i) => `Day ${i + 1}: ${inp.value.trim()}`)
-      .filter(Boolean)
-      .join("\n");
-
-    const msg =
-      `*NEW TOUR BOOKING REQUEST*\n` +
-      `*Royyal Tourist | Travel Desk*\n\n` +
-      `Hello, I would like to enquire about booking this tour. Please confirm availability and share the final quotation.\n\n` +
-      `*TOUR DETAILS*\n` +
-      `• Package: ${activePackage.title}\n` +
-      `• Duration: ${document.getElementById("bkDuration").value}\n` +
-      `• Travel date: ${document.getElementById("bkDate").value}\n` +
-      `• Travellers: ${document.getElementById("bkPersons").value}\n` +
-      `• Vehicle: ${selectedFleet.name} (${selectedFleet.seats})\n` +
-      `• Stay preference: ${document.getElementById("bkStayType").value}\n` +
-      `• Pickup location: ${document.getElementById("bkPickup").value}\n\n` +
-      `*CUSTOMER DETAILS*\n` +
-      `• Name: ${document.getElementById("bkName").value}\n` +
-      `• Contact number: ${document.getElementById("bkPhone").value}\n` +
-      `• Additional requests: ${document.getElementById("bkNotes").value.trim() || "None"}\n\n` +
-      `*PREFERRED ITINERARY*\n${customDays || "No day-wise plan provided"}\n\n` +
-      `Thank you. Please contact me to discuss the booking.`;
-
-    // Opens WhatsApp directly to Royyal Tourist (9999063307)
-    window.open(`https://wa.me/919999063307?text=${encodeURIComponent(msg)}`, "_blank");
-  });
-
-  // Close Detail Overlay
-  function closeDetail() {
-    overlay.classList.remove("open");
-    overlay.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
-    const vid = document.querySelector("#detMediaMain video");
-    if (vid) vid.pause();
-  }
-
-  closeBtn.addEventListener("click", closeDetail);
-  overlay.addEventListener("click", (e) => {
-    if (e.target === overlay) closeDetail();
-  });
-
-  // Category Filters
-  document.querySelectorAll("#rtFilterBar .rt-filter-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("#rtFilterBar .rt-filter-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      renderCards(btn.dataset.cat);
-    });
-  });
-
-  // Default Date = Tomorrow
-  document.getElementById("bkDate").value = new Date(Date.now() + 86400000).toISOString().split("T")[0];
-
-  renderCards();
 });
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -1045,10 +675,25 @@ document.addEventListener("DOMContentLoaded", () => {
   let activePackage = packagesData[0];
   let selectedFleet = royyalFleets[2];
 
+  let previewed = null;
+
+  // Two stacked layers so the backdrop cross-fades between tours
+  const bgPhotos = [0, 1].map(() => bgLayer.appendChild(document.createElement("div")));
+  function showBackground(src) {
+    const [front, back] = bgPhotos;
+    back.style.backgroundImage = `url("${lightPhoto(src)}")`;
+    back.classList.add("show");
+    front.classList.remove("show");
+    bgPhotos.reverse();
+  }
+
   // Update Dynamic Background & Bottom HUD
   function setShowcasePreview(pkg, idx) {
-    bgLayer.style.backgroundImage = `url('${pkg.cover}')`;
+    if (pkg === previewed) return;
+    previewed = pkg;
+    showBackground(pkg.cover);
     document.getElementById("rtHeroTitle").textContent = pkg.title;
+    document.getElementById("rtStageRoute").innerHTML = pkg.route.map(stop => `<span>${stop}</span>`).join("");
     document.getElementById("hudDuration").textContent = pkg.duration;
     document.getElementById("hudStops").textContent = `${pkg.route.length} Key Stops`;
 
@@ -1067,10 +712,10 @@ document.addEventListener("DOMContentLoaded", () => {
     cardsGrid.innerHTML = filteredPackages.map((pkg, idx) => `
       <article class="rt-poster-card ${idx === 0 ? "active-card" : ""} ${pkg.id === "corporate-tours" ? "corporate-poster" : ""}" data-id="${pkg.id}" data-idx="${idx}">
         ${pkg.id === "corporate-tours" && pkg.photos.length > 1
-          ? pkg.photos.map((photo, photoIdx) => `<img class="rt-corporate-slide" src="${photo}" alt="Corporate tour photo ${photoIdx + 1}" loading="lazy" style="--slide-index:${photoIdx}" />`).join("")
-          : `<img src="${pkg.cover}" alt="${pkg.title}" loading="lazy" />`}
+          ? pkg.photos.map((photo, photoIdx) => photoTag(photo, `Corporate tour photo ${photoIdx + 1}`, `class="rt-corporate-slide" style="--slide-index:${photoIdx}" `)).join("")
+          : photoTag(pkg.cover, pkg.title)}
         <div class="rt-poster-shade"></div>
-        <div class="rt-poster-circle">${pkg.icon}</div>
+        <div class="rt-poster-circle">${icon(tourIcons[pkg.icon] || "pin")}</div>
         <span class="rt-poster-days">${pkg.duration}</span>
         <div class="rt-poster-info">
           <h3>${pkg.title}</h3>
@@ -1082,24 +727,48 @@ document.addEventListener("DOMContentLoaded", () => {
     `).join("");
 
     hudNumbers.innerHTML = filteredPackages.map((_, idx) => `
-      <button type="button" class="rt-num-dot ${idx === 0 ? "active" : ""}" data-idx="${idx}">${idx + 1}</button>
+      <button type="button" class="rt-num-dot ${idx === 0 ? "active" : ""}" data-idx="${idx}" aria-label="Show tour ${idx + 1}">${idx + 1}</button>
     `).join("");
 
     document.querySelectorAll(".rt-poster-card").forEach((card, idx) => {
       card.addEventListener("mouseenter", () => setShowcasePreview(filteredPackages[idx], idx));
+      card.addEventListener("focus", () => setShowcasePreview(filteredPackages[idx], idx));
       card.addEventListener("click", () => openDetail(card.dataset.id));
+      makeCardAccessible(card, filteredPackages[idx].title);
     });
 
     document.querySelectorAll(".rt-num-dot").forEach((dot, idx) => {
       dot.addEventListener("click", () => {
         setShowcasePreview(filteredPackages[idx], idx);
+        ignoreScrollUntil = Date.now() + 900;
         const targetCard = cardsGrid.children[idx];
-        if (targetCard) targetCard.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        if (targetCard) cardsGrid.scrollTo({ left: targetCard.offsetLeft - cardsGrid.offsetLeft, behavior: "smooth" });
       });
     });
 
+    cardsGrid.scrollLeft = 0;
+    previewed = null;
     if (filteredPackages.length) setShowcasePreview(filteredPackages[0], 0);
+    announceRender(cardsGrid);
   }
+
+  // While the rail is scrolled, highlight the tour that matches its position
+  let ignoreScrollUntil = 0;
+  let scrollFrame = 0;
+  cardsGrid.addEventListener("scroll", () => {
+    if (Date.now() < ignoreScrollUntil) {
+      ignoreScrollUntil = Math.max(ignoreScrollUntil, Date.now() + 200); // still gliding to a chosen tour
+      return;
+    }
+    if (scrollFrame) return;
+    scrollFrame = requestAnimationFrame(() => {
+      scrollFrame = 0;
+      const range = cardsGrid.scrollWidth - cardsGrid.clientWidth;
+      if (range <= 0 || cardsGrid.scrollLeft < 4) return;
+      const idx = Math.round(Math.min(1, cardsGrid.scrollLeft / range) * (filteredPackages.length - 1));
+      setShowcasePreview(filteredPackages[idx], idx);
+    });
+  }, { passive: true });
 
   // Carousel Scroll Arrows
   document.getElementById("rtScrollLeft").addEventListener("click", () => {
@@ -1151,13 +820,18 @@ document.addEventListener("DOMContentLoaded", () => {
     renderPhotoCredit(activePackage, destinationSelect.value);
 
     document.getElementById("detRouteFlow").innerHTML = activePackage.route
-      .map((s, i) => `<span class="rt-route-pill">${s}</span>${i < activePackage.route.length - 1 ? '<span class="rt-route-arrow">→</span>' : ''}`)
+      .map((s, i) => `<span class="rt-route-pill">${s}</span>${i < activePackage.route.length - 1 ? '<span class="rt-route-arrow">→</span>' : ""}`)
       .join("");
 
     renderTourHighlights(activePackage);
     renderItinerary([...activePackage.itinerary]);
     renderFleets();
 
+    if (!overlay.classList.contains("open")) {
+      overlay.querySelector(".rt-detail-container").scrollTop = 0;
+      overlay.scrollTop = 0;
+      dialogFocus.open(overlay, closeBtn);
+    }
     overlay.classList.add("open");
     overlay.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
@@ -1172,8 +846,8 @@ document.addEventListener("DOMContentLoaded", () => {
     container.innerHTML = days.map((text, idx) => `
       <div class="rt-day-item">
         <span class="rt-day-badge">Day ${idx + 1}</span>
-        <input type="text" class="rt-day-input" value="${text}" />
-        <button type="button" class="rt-day-del" title="Remove">✕</button>
+        <textarea class="rt-day-input" rows="1" aria-label="Day ${idx + 1}">${text}</textarea>
+        <button type="button" class="rt-day-del" title="Remove" aria-label="Remove">✕</button>
       </div>
     `).join("");
 
@@ -1192,19 +866,19 @@ document.addEventListener("DOMContentLoaded", () => {
     div.className = "rt-day-item";
     div.innerHTML = `
       <span class="rt-day-badge">Day ${container.children.length + 1}</span>
-      <input type="text" class="rt-day-input" placeholder="Enter custom stop or stay..." />
-      <button type="button" class="rt-day-del">✕</button>
+      <textarea class="rt-day-input" rows="1" placeholder="Enter custom stop or stay..."></textarea>
+      <button type="button" class="rt-day-del" title="Remove" aria-label="Remove">✕</button>
     `;
     div.querySelector(".rt-day-del").addEventListener("click", () => { div.remove(); renumberDays(); });
     container.appendChild(div);
-    div.querySelector("input").focus();
+    div.querySelector("textarea").focus();
   });
 
   function renderFleets() {
     const grid = document.getElementById("detFleetGrid");
     grid.innerHTML = royyalFleets.map(f => `
       <button type="button" class="rt-fleet-card ${f.id === selectedFleet.id ? "selected" : ""}" data-fid="${f.id}">
-        <img src="${f.img}" alt="" loading="lazy" />
+        ${photoTag(f.img, "")}
         <span class="rt-fleet-copy"><span class="rt-fleet-name">${f.name}</span>
         <span class="rt-fleet-seats">${f.seats}</span></span>
       </button>
@@ -1248,6 +922,8 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   function closeDetail() {
+    if (!overlay.classList.contains("open")) return;
+    dialogFocus.close();
     overlay.classList.remove("open");
     overlay.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
@@ -1485,7 +1161,7 @@ document.addEventListener("DOMContentLoaded", () => {
     grid.innerHTML = list.map(v => `
       <article class="rf-card" data-id="${v.id}">
         <div class="rf-card-visual">
-          <img src="${v.img}" alt="${v.name}" loading="lazy" />
+          ${photoTag(v.img, v.name)}
           <span class="rf-cat-pill">${v.catLabel}</span>
           <span class="rf-seat-pill">${v.seatsLabel}</span>
         </div>
@@ -1493,8 +1169,8 @@ document.addEventListener("DOMContentLoaded", () => {
           <h3>${v.name}</h3>
           <p class="rf-card-desc">${v.tagline}</p>
           <div class="rf-mini-tags">
-            <span class="rf-mini-tag">❄️ ${v.ac}</span>
-            <span class="rf-mini-tag">🧳 ${v.luggage}</span>
+            <span class="rf-mini-tag">${icon("snow")} ${v.ac}</span>
+            <span class="rf-mini-tag">${icon("bag")} ${v.luggage}</span>
             ${v.colors ? `<span class="rf-mini-tag">Colors: ${v.colors.join(" / ")}</span>` : ""}
           </div>
           <div class="rf-card-footer">
@@ -1514,7 +1190,10 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
       card.addEventListener("click", () => openVehicleModal(card.dataset.id));
+      makeCardAccessible(card, card.querySelector("h3").textContent);
+      card.querySelector(".rf-inspect-btn").tabIndex = -1;
     });
+    announceRender(grid);
   }
 
   // 2. Open Vehicle Inspector Modal
@@ -1532,7 +1211,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const thumbs = document.getElementById("vmGalleryThumbs");
     thumbs.innerHTML = gallery.map((src, index) => `
       <button type="button" class="rf-gallery-thumb ${index === 0 ? "selected" : ""}" data-src="${src}" aria-label="Show photo ${index + 1} of ${activeVehicle.name}">
-        <img src="${src}" alt="" loading="lazy" />
+        ${photoTag(src, "")}
       </button>
     `).join("");
     thumbs.querySelectorAll(".rf-gallery-thumb").forEach(button => {
@@ -1585,6 +1264,8 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("vmIdeal").innerHTML = activeVehicle.idealFor
       .map(t => `<span class="rf-ideal-tag">${t}</span>`).join("");
 
+    overlay.querySelector(".rf-modal").scrollTop = 0;
+    dialogFocus.open(overlay, closeBtn);
     overlay.classList.add("open");
     overlay.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
@@ -1613,6 +1294,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Close Modal
   function closeModal() {
+    if (!overlay.classList.contains("open")) return;
+    dialogFocus.close();
     overlay.classList.remove("open");
     overlay.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
@@ -1640,7 +1323,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (event.target === imageLightbox) closeImageLightbox();
   });
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape") closeImageLightbox();
+    if (event.key === "Escape" && imageLightbox.classList.contains("open")) {
+      closeImageLightbox();
+      event.stopImmediatePropagation();
+    }
   });
 
   // Category Tabs
@@ -1665,6 +1351,25 @@ document.addEventListener("DOMContentLoaded", () => {
   const fbToast = document.getElementById("rxFbToast");
 
   let selectedRating = 5;
+
+  // Repeat the cards once so the marquee can loop without a gap
+  const motionOk = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function buildMarquee() {
+    track.querySelectorAll("[data-clone]").forEach((clone) => clone.remove());
+    if (!motionOk) return;
+    const cards = [...track.children];
+    for (let copy = 0; copy < 3; copy++) {
+      cards.forEach((card) => {
+        const clone = card.cloneNode(true);
+        clone.dataset.clone = "";
+        clone.setAttribute("aria-hidden", "true");
+        track.append(clone);
+      });
+    }
+    track.style.setProperty("--marquee-time", `${cards.length * 11}s`);
+    track.classList.add("is-looping");
+  }
+  if (track) buildMarquee();
 
   // 1. Interactive Star Rating Picker
   starBtns.forEach((btn) => {
@@ -1693,6 +1398,7 @@ document.addEventListener("DOMContentLoaded", () => {
         .toUpperCase()
         .slice(0, 2);
 
+      const safe = (value) => value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
       const starsHtml = "★".repeat(selectedRating) + "☆".repeat(5 - selectedRating);
 
       const newCard = document.createElement("article");
@@ -1700,14 +1406,14 @@ document.addEventListener("DOMContentLoaded", () => {
       newCard.innerHTML = `
         <div class="rx-rev-top">
           <div class="rx-stars">${starsHtml}</div>
-          <span class="rx-trip-tag">${trip}</span>
+          <span class="rx-trip-tag">${safe(trip)}</span>
         </div>
-        <p class="rx-rev-text">"${msg}"</p>
+        <p class="rx-rev-text">"${safe(msg)}"</p>
         <div class="rx-rev-author">
-          <div class="rx-avatar">${initials || "RT"}</div>
+          <div class="rx-avatar">${safe(initials || "RT")}</div>
           <div>
-            <strong>${name}</strong>
-            <small>${city} • Just Now</small>
+            <strong>${safe(name)}</strong>
+            <small>${safe(city)} • Just Now</small>
           </div>
         </div>
       `;
@@ -1715,6 +1421,7 @@ document.addEventListener("DOMContentLoaded", () => {
       // Add the new review to the live marquee
       if (track) {
         track.prepend(newCard);
+        buildMarquee();
       }
 
       fbForm.reset();
@@ -1781,8 +1488,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }, true);
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && modalHistoryOpen) closeModalAndRemoveHistory();
-  }, true);
+    if (event.key === "Escape" && modalHistoryOpen) closeOpenModal();
+  });
 
   window.addEventListener("popstate", (event) => {
     if (ignoreNextPopstate) {
