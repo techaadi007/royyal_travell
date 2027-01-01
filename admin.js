@@ -288,8 +288,10 @@
       const live = await fetch(`data/catalogue.js?t=${Date.now()}`, { cache: "no-store" })
         .then((response) => response.text()).catch(() => "");
       const liveAt = /"updatedAt": "([^"]+)"/.exec(live)?.[1] || "";
-      if (liveAt >= savedAt) showNotice("Done. Your change is live on the website.", "success");
-      else if (Date.now() - started > 5 * 60_000) showNotice("The change is saved on GitHub, but the website has not updated yet. Check the latest deployment in Vercel.", "error");
+      if (liveAt >= savedAt) {
+        showNotice("Done. Your change is live on the website.", "success");
+        render(); // New photos can load now
+      } else if (Date.now() - started > 5 * 60_000) showNotice("The change is saved on GitHub, but the website has not updated yet. Check the latest deployment in Vercel.", "error");
       else waitUntilLive(savedAt, started);
     }, 5000);
   }
