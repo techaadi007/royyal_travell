@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0d1725" />
+  <title>Admin Console | Royyal Tourist</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <main id="loginView" class="login-shell">
+    <section class="login-card">
+      <a class="brand" href="index.html"><span class="brand-mark">✦</span><span>ROYYAL <b>TOURIST</b></span></a>
+      <p class="eyebrow">SECURE WORKSPACE</p>
+      <h1>Admin sign in</h1>
+      <p class="muted">Manage the tours and vehicles on your website.</p>
+      <form id="loginForm" class="stack-form">
+        <label>Password<input id="loginPassword" type="password" autocomplete="current-password" required /></label>
+        <button class="button primary" type="submit">Sign in</button>
+      </form>
+      <p id="loginError" class="feedback" role="alert"></p>
+      <a class="back-link" href="index.html">← Back to website</a>
+    </section>
+  </main>
+
+  <div id="adminApp" class="app-shell" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark">✦</span><span>ROYYAL <b>TOURIST</b></span></a>
+      <p class="sidebar-label">WORKSPACE</p>
+      <nav class="admin-nav" aria-label="Admin sections">
+        <button class="nav-item active" data-view="tour"><span>⌖</span> Tours <i id="tourCount"></i></button>
+        <button class="nav-item" data-view="vehicle"><span>▰</span> Vehicles <i id="vehicleCount"></i></button>
+      </nav>
+    </aside>
+
+    <section class="main-shell">
+      <header class="topbar">
+        <button id="mobileNavToggle" class="mobile-nav-toggle" aria-label="Toggle navigation">☰</button>
+        <div><p class="eyebrow">ROYYAL TOURIST</p><h1 id="pageTitle">Tours</h1></div>
+        <div class="account"><a class="back-link" href="index.html" target="_blank" style="margin:0">View website ↗</a><button id="logoutButton" class="button subtle">Sign out</button></div>
+      </header>
+      <div id="globalNotice" class="notice" role="status" hidden></div>
+
+      <section id="view-tour" class="view active">
+        <div class="toolbar"><div><h2>Tour packages</h2><p class="muted">Every save goes to GitHub and then live on the website.</p></div><button data-new="tour" class="button primary">＋ Add tour</button></div>
+        <div class="panel"><div id="tourTable" class="table-wrap"></div></div>
+      </section>
+
+      <section id="view-vehicle" class="view">
+        <div class="toolbar"><div><h2>Vehicle fleet</h2><p class="muted">Every save goes to GitHub and then live on the website.</p></div><button data-new="vehicle" class="button primary">＋ Add vehicle</button></div>
+        <div class="panel"><div id="vehicleTable" class="table-wrap"></div></div>
+      </section>
+    </section>
+  </div>
+
+  <dialog id="editorDialog" class="editor-dialog" aria-labelledby="editorTitle">
+    <form id="listingForm" class="editor-card">
+      <div class="editor-heading"><h2 id="editorTitle">Add tour</h2><button type="button" id="closeEditor" class="icon-button" aria-label="Close">×</button></div>
+      <div id="editorFields" class="fields"></div>
+      <label>Add photos<input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" multiple /><span class="field-hint">JPG, PNG or WebP. The first photo is the cover.</span></label>
+      <ul id="photoList" class="photo-list"></ul>
+      <label class="checkbox-label"><input id="listingVisible" type="checkbox" /> Show on website</label>
+      <p id="editorError" class="editor-error" role="alert"></p>
+      <div class="editor-actions"><button type="button" id="cancelEditor" class="button subtle">Cancel</button><button id="saveButton" class="button primary" type="submit">Save and publish</button></div>
+    </form>
+  </dialog>
+
+  <script src="admin.js"></script>
+</body>
+</html>
