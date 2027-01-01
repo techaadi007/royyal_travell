@@ -388,7 +388,7 @@ input:focus, select:focus, textarea:focus {
   scrollbar-width: none;
 }
 .rt-cards-track::-webkit-scrollbar { display: none; }
-/* Travel-ticket card: framed photo above, ivory details below */
+/* Travel-ticket card: framed photo above, dark details below */
 .rt-poster-card {
   position: relative;
   flex: 0 0 clamp(276px, 23vw, 330px);
@@ -396,29 +396,29 @@ input:focus, select:focus, textarea:focus {
   flex-direction: column;
   padding: 10px;
   border-radius: var(--r-lg);
-  background: #f5f0e4;
-  color: #10293a;
-  box-shadow: var(--shadow);
+  background: linear-gradient(180deg, #15303f, #0a1d2b);
+  box-shadow: inset 0 0 0 1px var(--line), var(--shadow);
   scroll-snap-align: start;
   cursor: pointer;
-  transition: translate 0.45s var(--ease), background 0.45s;
+  transition: translate 0.45s var(--ease), box-shadow 0.45s;
 }
 .rt-poster-card:hover { translate: 0 -6px; }
-.rt-poster-card.active-card { background: #fffaf0; box-shadow: 0 0 0 2px var(--gold), var(--shadow); }
-.rt-poster-photo { position: relative; flex: none; height: 224px; overflow: hidden; border-radius: 16px; background: #d9d2c2; }
+.rt-poster-card.active-card { box-shadow: inset 0 0 0 1.5px var(--gold), var(--shadow); }
+.rt-poster-photo { position: relative; flex: none; height: 224px; overflow: hidden; border-radius: 16px; background: var(--ink-deep); }
 .rt-poster-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale 0.9s var(--ease); }
 .rt-poster-card:hover .rt-poster-photo img { scale: 1.06; }
+/* This photo has black bars inside the file: zoom past them */
+.rt-poster-photo img[data-original$="kashmir-view.jpg"] { transform: scale(1.1); }
 .rt-corporate-slide { opacity: 0; animation: rtCorporate 16s infinite; animation-delay: calc(var(--slide-index) * 4s - 1s); }
 @keyframes rtCorporate { 0%, 100% { opacity: 0; } 5%, 26% { opacity: 1; } 32% { opacity: 0; } }
 .rt-poster-days { position: absolute; top: 12px; left: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(7, 21, 33, 0.86); color: var(--text); font-size: 0.8rem; font-weight: 600; }
 .rt-poster-info { position: relative; display: flex; flex: 1; flex-direction: column; padding: 20px 10px 8px; }
-.rt-poster-circle { position: absolute; top: -24px; right: 14px; display: grid; place-items: center; width: 48px; height: 48px; border: 4px solid #f5f0e4; border-radius: 50%; background: var(--gold); font-size: 1.25rem; transition: border-color 0.45s; }
-.active-card .rt-poster-circle { border-color: #fffaf0; }
+.rt-poster-circle { position: absolute; top: -24px; right: 14px; display: grid; place-items: center; width: 48px; height: 48px; border: 4px solid #112a39; border-radius: 50%; background: var(--gold); color: var(--ink); font-size: 1.25rem; }
 .rt-poster-info h3 { padding-right: 20px; font: 400 1.42rem/1.18 var(--display); }
-.rt-poster-sub { margin-top: 10px; font-size: 0.87rem; line-height: 1.5; color: #42586a; }
-.rt-poster-highlights { margin: 8px 0 16px; font-size: 0.87rem; font-weight: 600; line-height: 1.5; color: #85591a; }
-.rt-poster-cta { margin-top: auto; padding: 14px 0 6px; border-top: 2px dashed #d3c8b0; font-size: 0.93rem; font-weight: 700; transition: color 0.3s; }
-.rt-poster-card:hover .rt-poster-cta { color: #85591a; }
+.rt-poster-sub { margin-top: 10px; font-size: 0.87rem; line-height: 1.5; color: #c3d0d8; }
+.rt-poster-highlights { margin: 8px 0 16px; font-size: 0.87rem; font-weight: 600; line-height: 1.5; color: var(--gold); }
+.rt-poster-cta { margin-top: auto; padding: 14px 0 6px; border-top: 1px dashed rgba(227, 191, 124, 0.4); font-size: 0.93rem; font-weight: 700; transition: color 0.3s; }
+.rt-poster-card:hover .rt-poster-cta { color: var(--gold); }
 
 /* 5. Trip detail & customiser ============================================= */
 .rt-detail-overlay,
